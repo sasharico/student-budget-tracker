@@ -34,6 +34,9 @@ TextStyle buttonTextStyle = TextStyle(
 );
 
 class HomePage extends StatelessWidget {
+  // List of categories
+  final List<String> categories = ['Food', 'Transport', 'Entertainment', 'Bills'];
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -54,6 +57,16 @@ class HomePage extends StatelessWidget {
                 style: headingStyle,
               ),
               SizedBox(height: 20),
+
+              // Dropdown for category selection
+              Text(
+                'Select Expense Category',
+                style: subheadingStyle,
+              ),
+              SizedBox(height: 10),
+
+              // Dropdown button for category selection
+              CategoryDropdown(categories: categories),
 
               // Pie Chart Section
               Container(
@@ -94,42 +107,6 @@ class HomePage extends StatelessWidget {
                   ),
                 ),
                 child: Text('Add New Expense', style: buttonTextStyle),
-              ),
-              SizedBox(height: 20),
-
-              // Navigation Buttons to other pages
-              ElevatedButton(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => CategoryView()), // Navigate to Category View
-                  );
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: accentColor, // Orange color for consistency
-                  padding: EdgeInsets.symmetric(vertical: 12.0, horizontal: 30.0),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30.0),
-                  ),
-                ),
-                child: Text('Go to Category View', style: buttonTextStyle),
-              ),
-              SizedBox(height: 10),
-              ElevatedButton(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => SettingsPage(onTabTapped: () {})), // Navigate to Settings
-                  );
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: dangerColor, // Red color for settings
-                  padding: EdgeInsets.symmetric(vertical: 12.0, horizontal: 30.0),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30.0),
-                  ),
-                ),
-                child: Text('Go to Settings', style: buttonTextStyle),
               ),
             ],
           ),
@@ -190,5 +167,38 @@ class HomePage extends StatelessWidget {
         titleStyle: TextStyle(fontSize: 16, color: Colors.white),
       ),
     ];
+  }
+}
+
+class CategoryDropdown extends StatefulWidget {
+  final List<String> categories;
+
+  const CategoryDropdown({Key? key, required this.categories}) : super(key: key);
+
+  @override
+  _CategoryDropdownState createState() => _CategoryDropdownState();
+}
+
+class _CategoryDropdownState extends State<CategoryDropdown> {
+  String? _selectedCategory;
+
+  @override
+  Widget build(BuildContext context) {
+    return DropdownButton<String>(
+      value: _selectedCategory,
+      hint: Text('Select a Category'),
+      isExpanded: true,
+      onChanged: (String? newValue) {
+        setState(() {
+          _selectedCategory = newValue;
+        });
+      },
+      items: widget.categories.map<DropdownMenuItem<String>>((String value) {
+        return DropdownMenuItem<String>(
+          value: value,
+          child: Text(value),
+        );
+      }).toList(),
+    );
   }
 }
