@@ -1,15 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:fl_chart/fl_chart.dart'; // To render the pie chart
-import 'categoryview.dart'; // Import the Category View Page
-import 'settingspage.dart'; // Import the Settings Page
+import 'package:fl_chart/fl_chart.dart'; 
+import 'categoryview.dart'; 
+import 'settingspage.dart'; 
 
-// Define the colors for the app
-const Color primaryColor = Color(0xFF4C7CFF); // Blue
-const Color secondaryColor = Color(0xFF37BFB4); // Green
-const Color accentColor = Color(0xFFFF7043); // Orange
-const Color dangerColor = Color(0xFFEF5350); // Red
+const Color primaryColor = Color(0xFF4C7CFF); 
+const Color secondaryColor = Color(0xFF37BFB4); 
+const Color accentColor = Color(0xFFFF7043); 
+const Color dangerColor = Color(0xFFEF5350); 
 
-// Define text styles
 TextStyle headingStyle = TextStyle(
   fontSize: 24,
   fontWeight: FontWeight.bold,
@@ -34,7 +32,7 @@ TextStyle buttonTextStyle = TextStyle(
 );
 
 class HomePage extends StatelessWidget {
-  // List of categories
+  
   final List<String> categories = ['Food', 'Transport', 'Entertainment', 'Bills'];
 
   @override
@@ -51,24 +49,23 @@ class HomePage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              // Title Section
+          
               Text(
                 'Welcome to Budget Dragon!',
                 style: headingStyle,
               ),
               SizedBox(height: 20),
 
-              // Dropdown for category selection
               Text(
                 'Select Expense Category',
                 style: subheadingStyle,
               ),
               SizedBox(height: 10),
 
-              // Dropdown button for category selection
+             
               CategoryDropdown(categories: categories),
 
-              // Pie Chart Section
+          
               Container(
                 height: 250,
                 child: PieChart(
@@ -82,7 +79,7 @@ class HomePage extends StatelessWidget {
               ),
               SizedBox(height: 20),
 
-              // Expense Categories Section
+             
               Text(
                 'Expense Categories',
                 style: subheadingStyle,
@@ -94,13 +91,13 @@ class HomePage extends StatelessWidget {
               categoryLabel('Bills', 15.0),
               SizedBox(height: 20),
 
-              // Button to Add New Expense (Future functionality)
+              
               ElevatedButton(
                 onPressed: () {
-                  // Future functionality to add expense
+                  
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: secondaryColor, // Green color for consistency
+                  backgroundColor: secondaryColor, 
                   padding: EdgeInsets.symmetric(vertical: 12.0, horizontal: 30.0),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(30.0),
@@ -115,7 +112,6 @@ class HomePage extends StatelessWidget {
     );
   }
 
-  // Method to return category label and value
   Widget categoryLabel(String category, double amount) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5.0),
@@ -135,33 +131,33 @@ class HomePage extends StatelessWidget {
     );
   }
 
-  // Method to create pie chart sections
+
   List<PieChartSectionData> showingSections() {
     return [
       PieChartSectionData(
         value: 40,
-        color: primaryColor, // Blue color for Food
+        color: primaryColor, 
         title: 'Food',
         radius: 50,
         titleStyle: TextStyle(fontSize: 16, color: Colors.white),
       ),
       PieChartSectionData(
         value: 25,
-        color: secondaryColor, // Green color for Transport
+        color: secondaryColor, 
         title: 'Transport',
         radius: 50,
         titleStyle: TextStyle(fontSize: 16, color: Colors.white),
       ),
       PieChartSectionData(
         value: 20,
-        color: accentColor, // Orange color for Entertainment
+        color: accentColor, 
         title: 'Entertainment',
         radius: 50,
         titleStyle: TextStyle(fontSize: 16, color: Colors.white),
       ),
       PieChartSectionData(
         value: 15,
-        color: dangerColor, // Red color for Bills
+        color: dangerColor, 
         title: 'Bills',
         radius: 50,
         titleStyle: TextStyle(fontSize: 16, color: Colors.white),
