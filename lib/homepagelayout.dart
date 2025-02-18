@@ -35,7 +35,12 @@ TextStyle buttonTextStyle = TextStyle(
 
 class HomePage extends StatelessWidget {
   // List of categories
-  final List<String> categories = ['Food', 'Transport', 'Entertainment', 'Bills'];
+  final List<String> categories = [
+    'Food',
+    'Transport',
+    'Entertainment',
+    'Bills'
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -65,7 +70,7 @@ class HomePage extends StatelessWidget {
               ),
               SizedBox(height: 10),
 
-              // Dropdown button for category selection
+              // Dropdown button for category selection using CategoryDropdown widget
               CategoryDropdown(categories: categories),
 
               // Pie Chart Section
@@ -94,14 +99,15 @@ class HomePage extends StatelessWidget {
               categoryLabel('Bills', 15.0),
               SizedBox(height: 20),
 
-              // Button to Add New Expense (Future functionality)
+              // Button to Add New Expense
               ElevatedButton(
                 onPressed: () {
-                  // Future functionality to add expense
+                  _showAddExpenseDialog(context);
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: secondaryColor, // Green color for consistency
-                  padding: EdgeInsets.symmetric(vertical: 12.0, horizontal: 30.0),
+                  backgroundColor: secondaryColor,
+                  padding:
+                      EdgeInsets.symmetric(vertical: 12.0, horizontal: 30.0),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(30.0),
                   ),
@@ -170,10 +176,71 @@ class HomePage extends StatelessWidget {
   }
 }
 
+// Shows a dialog for adding a new expense
+void _showAddExpenseDialog(BuildContext context) {
+  String? selectedCategory;
+  double? amount;
+
+  showDialog(
+    context: context,
+    builder: (ctx) {
+      return AlertDialog(
+        title: Text('Add New Expense'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            DropdownButtonFormField<String>(
+              decoration: InputDecoration(labelText: 'Category'),
+              value: selectedCategory,
+              items: ['Food', 'Entertainment', 'Transport', 'Bills']
+                  .map((category) => DropdownMenuItem(
+                        value: category,
+                        child: Text(category),
+                      ))
+                  .toList(),
+              onChanged: (value) {
+                selectedCategory = value;
+              },
+            ),
+            TextField(
+              decoration: InputDecoration(labelText: 'Amount'),
+              keyboardType: TextInputType.number,
+              onChanged: (value) {
+                amount = double.tryParse(value);
+              },
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () {
+              if (selectedCategory != null && amount != null) {
+                // Replace this with your storage logic if needed.
+                print(
+                    'Expense Added: Category: $selectedCategory, Amount: $amount');
+                Navigator.pop(context);
+              } else {
+                // Optionally, handle validation errors here.
+              }
+            },
+            child: Text('Save'),
+          ),
+        ],
+      );
+    },
+  );
+}
+
+// The CategoryDropdown widget allows selecting a category from a list.
 class CategoryDropdown extends StatefulWidget {
   final List<String> categories;
 
-  const CategoryDropdown({Key? key, required this.categories}) : super(key: key);
+  const CategoryDropdown({Key? key, required this.categories})
+      : super(key: key);
 
   @override
   _CategoryDropdownState createState() => _CategoryDropdownState();
