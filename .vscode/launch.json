@@ -1,0 +1,27 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+      {
+        "name": "Flutter macOS",
+        "request": "launch",
+        "type": "dart",
+        "program": "lib/main.dart",
+        "args": [
+          "--flavor",
+          "development"
+        ]
+      },
+      {
+        "name": "Flutter iOS",
+        "request": "launch",
+        "type": "dart",
+        "program": "lib/main.dart",
+        "deviceId": "ios",
+        "args": [
+          "--flavor",
+          "development"
+        ]
+      }
+    ]
+  }
+  

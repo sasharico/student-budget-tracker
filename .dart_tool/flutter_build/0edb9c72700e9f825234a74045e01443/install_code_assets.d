@@ -1,0 +1,1 @@
+ /Users/sasha/Development/projects/student-budget-tracker/.dart_tool/flutter_build/0edb9c72700e9f825234a74045e01443/native_assets.json: 

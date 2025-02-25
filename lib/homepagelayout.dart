@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'categoryview.dart';
 import 'settingspage.dart';
+import 'categoryview.dart';
+import 'addcategory.dart';
 
 const Color primaryColor = Color(0xFF4C7CFF);
 const Color secondaryColor = Color(0xFF37BFB4);
@@ -31,23 +32,42 @@ TextStyle buttonTextStyle = TextStyle(
   color: Colors.white,
 );
 
-class HomePage extends StatelessWidget {
+class HomePage extends StatefulWidget {
   // List of categories
-  final List<String> categories = [
+  /*final List<String> categories = const[
+    'Food',
+    'Transport',
+    'Entertainment',
+    'Bills'
+  ];*/
+
+  const HomePage({super.key});
+
+  @override
+  _HomePageState createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  List<String> categories = const[
     'Food',
     'Transport',
     'Entertainment',
     'Bills'
   ];
-
+  void addCustomCategory(String category) {
+    setState(() {
+      categories.add(category);
+    });
+  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Budget Dragon'),
+        title: Text('Home'),
         centerTitle: true,
         backgroundColor: primaryColor,
       ),
+      drawer: NavigationDrawer(),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: SingleChildScrollView(
@@ -59,17 +79,17 @@ class HomePage extends StatelessWidget {
                 style: headingStyle,
               ),
               SizedBox(height: 20),
-
               Text(
                 'Select Expense Category',
                 style: subheadingStyle,
               ),
               SizedBox(height: 10),
-
               // Dropdown button for category selection using CategoryDropdown widget
-              CategoryDropdown(categories: categories),
-
-              Container(
+              CategoryDropdown(
+                categories: categories,
+                onCategoryAdded: addCustomCategory,
+              ),
+              SizedBox(
                 height: 250,
                 child: PieChart(
                   PieChartData(
@@ -81,7 +101,6 @@ class HomePage extends StatelessWidget {
                 ),
               ),
               SizedBox(height: 20),
-
               Text(
                 'Expense Categories',
                 style: subheadingStyle,
@@ -112,6 +131,51 @@ class HomePage extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  void _showAddExpenseDialog(BuildContext context) {
+    String? selectedCategory;
+    double? amount;
+
+    showDialog(
+      context: context,
+      builder: (ctx) {
+        return AlertDialog(
+          title: Text('Add New Expense'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CategoryDropdown(
+                categories: categories,
+                onCategoryAdded: addCustomCategory,  // Pass the same add function
+              ),
+              TextField(
+                decoration: InputDecoration(labelText: 'Amount'),
+                keyboardType: TextInputType.number,
+                onChanged: (value) {
+                  amount = double.tryParse(value);
+                },
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () {
+                if (selectedCategory != null && amount != null) {
+                  print('Expense Added: Category: $selectedCategory, Amount: $amount');
+                  Navigator.pop(context);
+                }
+              },
+              child: Text('Save'),
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -230,9 +294,9 @@ void _showAddExpenseDialog(BuildContext context) {
 // The CategoryDropdown widget allows selecting a category from a list.
 class CategoryDropdown extends StatefulWidget {
   final List<String> categories;
+  final Function(String) onCategoryAdded;
 
-  const CategoryDropdown({Key? key, required this.categories})
-      : super(key: key);
+  const CategoryDropdown({super.key, required this.categories, required this.onCategoryAdded});
 
   @override
   _CategoryDropdownState createState() => _CategoryDropdownState();
@@ -248,16 +312,134 @@ class _CategoryDropdownState extends State<CategoryDropdown> {
       hint: Text('Select a Category'),
       isExpanded: true,
       onChanged: (String? newValue) {
-        setState(() {
-          _selectedCategory = newValue;
-        });
+        if (newValue == 'Add Custom Category') {
+          _showAddCategoryDialog(context);
+        } else {
+          setState(() {
+            _selectedCategory = newValue;
+          });
+        }
       },
-      items: widget.categories.map<DropdownMenuItem<String>>((String value) {
-        return DropdownMenuItem<String>(
-          value: value,
-          child: Text(value),
+      items: [
+        ...widget.categories.map<DropdownMenuItem<String>>((String value) {
+          return DropdownMenuItem<String>(
+            value: value,
+            child: Text(value),
+          );
+        }).toList(),
+        DropdownMenuItem<String>(
+          value: 'Add Custom Category',
+          child: Text('Add Custom Category'),
+        ),
+      ],
+    );
+  }
+
+  void _showAddCategoryDialog(BuildContext context) {
+    String newCategory = '';
+
+    showDialog(
+      context: context,
+      builder: (ctx) {
+        return AlertDialog(
+          title: Text('Enter New Category'),
+          content: TextField(
+            decoration: InputDecoration(labelText: 'Category Name'),
+            onChanged: (value) {
+              newCategory = value;
+            },
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () {
+                if (newCategory.isNotEmpty) {
+                  widget.onCategoryAdded(newCategory); // Add the new category
+                  Navigator.pop(ctx);
+                }
+              },
+              child: Text('Add'),
+            ),
+          ],
         );
-      }).toList(),
+      },
+    );
+  }
+}
+
+class NavigationDrawer extends StatelessWidget {
+  const NavigationDrawer({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Drawer(
+      child: ListView(
+        padding: EdgeInsets.zero,
+        children: <Widget>[
+          DrawerHeader(
+            decoration: BoxDecoration(color: Color(0xFF4C7CFF)),
+            child: Text(
+              'Menu',
+              style: TextStyle(color: Colors.white, fontSize: 24),
+            ),
+          ),
+          ListTile(
+            leading: Icon(Icons.home),
+            title: Text('Home'),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => HomePage()),
+              );
+            },
+          ),
+          ListTile(
+            leading: Icon(Icons.category),
+            title: Text('Category View'),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => CategoryView()),
+              );
+            },
+          ),
+          ListTile(
+            leading: Icon(Icons.add),
+            title: Text('Add Category'),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => AddCategoryPage(
+                    onCategoryAdded: () {
+                      // Refresh logic can be added if needed.
+                    },
+                  ),
+                ),
+              );
+            },
+          ),
+          ListTile(
+            leading: Icon(Icons.settings),
+            title: Text('Settings'),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => SettingsPage(
+                    onTabTapped: () {
+                      Navigator.pop(context);
+                    },
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
     );
   }
 }
