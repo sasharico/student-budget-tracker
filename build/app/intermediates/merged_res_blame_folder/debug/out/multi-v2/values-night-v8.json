@@ -4,7 +4,7 @@
             "outputFile": "com.example.student_budget_tracker.app-mergeDebugResources-24:/values-night-v8/values-night-v8.xml",
             "map": [
                 {
-                    "source": "C:\\Users\\Work\\student-budget-tracker\\student-budget-tracker\\android\\app\\src\\main\\res\\values-night\\styles.xml",
+                    "source": "C:\\Users\\proge\\student-budget-tracker-2\\android\\app\\src\\main\\res\\values-night\\styles.xml",
                     "from": {
                         "startLines": "3,14",
                         "startColumns": "4,4",

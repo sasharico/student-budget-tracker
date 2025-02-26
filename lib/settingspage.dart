@@ -14,7 +14,7 @@ class SettingsPage extends StatelessWidget {
       body: Center(
         child: ElevatedButton(
           onPressed: () {
-            onTabTapped(); 
+            onTabTapped();
           },
           child: Text('Go Back'),
         ),

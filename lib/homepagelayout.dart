@@ -48,7 +48,7 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  List<String> categories = const[
+  List<String> categories = const [
     'Food',
     'Transport',
     'Entertainment',
@@ -59,6 +59,7 @@ class _HomePageState extends State<HomePage> {
       categories.add(category);
     });
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -95,8 +96,8 @@ class _HomePageState extends State<HomePage> {
                   PieChartData(
                     sections: showingSections(),
                     borderData: FlBorderData(show: false),
-                    sectionsSpace: 4,
-                    centerSpaceRadius: 50,
+                    sectionsSpace: 0,
+                    centerSpaceRadius: 40,
                   ),
                 ),
               ),
@@ -148,7 +149,8 @@ class _HomePageState extends State<HomePage> {
             children: [
               CategoryDropdown(
                 categories: categories,
-                onCategoryAdded: addCustomCategory,  // Pass the same add function
+                onCategoryAdded:
+                    addCustomCategory, // Pass the same add function
               ),
               TextField(
                 decoration: InputDecoration(labelText: 'Amount'),
@@ -167,7 +169,8 @@ class _HomePageState extends State<HomePage> {
             TextButton(
               onPressed: () {
                 if (selectedCategory != null && amount != null) {
-                  print('Expense Added: Category: $selectedCategory, Amount: $amount');
+                  print(
+                      'Expense Added: Category: $selectedCategory, Amount: $amount');
                   Navigator.pop(context);
                 }
               },
@@ -204,29 +207,33 @@ class _HomePageState extends State<HomePage> {
         value: 40,
         color: primaryColor,
         title: 'Food',
-        radius: 50,
-        titleStyle: TextStyle(fontSize: 16, color: Colors.white),
+        radius: 60,
+        titleStyle: TextStyle(
+            fontSize: 20, fontWeight: FontWeight.bold, color: Colors.black),
       ),
       PieChartSectionData(
         value: 25,
         color: secondaryColor,
         title: 'Transport',
-        radius: 50,
-        titleStyle: TextStyle(fontSize: 16, color: Colors.white),
+        radius: 60,
+        titleStyle: TextStyle(
+            fontSize: 20, fontWeight: FontWeight.bold, color: Colors.black),
       ),
       PieChartSectionData(
         value: 20,
         color: accentColor,
         title: 'Entertainment',
-        radius: 50,
-        titleStyle: TextStyle(fontSize: 16, color: Colors.white),
+        radius: 60,
+        titleStyle: TextStyle(
+            fontSize: 20, fontWeight: FontWeight.bold, color: Colors.black),
       ),
       PieChartSectionData(
         value: 15,
         color: dangerColor,
         title: 'Bills',
-        radius: 50,
-        titleStyle: TextStyle(fontSize: 16, color: Colors.white),
+        radius: 60,
+        titleStyle: TextStyle(
+            fontSize: 20, fontWeight: FontWeight.bold, color: Colors.black),
       ),
     ];
   }
@@ -296,7 +303,8 @@ class CategoryDropdown extends StatefulWidget {
   final List<String> categories;
   final Function(String) onCategoryAdded;
 
-  const CategoryDropdown({super.key, required this.categories, required this.onCategoryAdded});
+  const CategoryDropdown(
+      {super.key, required this.categories, required this.onCategoryAdded});
 
   @override
   _CategoryDropdownState createState() => _CategoryDropdownState();
