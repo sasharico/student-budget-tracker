@@ -128,6 +128,21 @@ class _HomePageState extends State<HomePage> {
                 ),
                 child: Text('Add New Expense', style: buttonTextStyle),
               ),
+              ElevatedButton(
+                onPressed: () {
+                  _showAddIncomeDialog(context);
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor:
+                      primaryColor, // Use a different color for income
+                  padding:
+                      EdgeInsets.symmetric(vertical: 12.0, horizontal: 30.0),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(30.0),
+                  ),
+                ),
+                child: Text('Add Income', style: buttonTextStyle),
+              ),
             ],
           ),
         ),
@@ -288,6 +303,55 @@ void _showAddExpenseDialog(BuildContext context) {
                 Navigator.pop(context);
               } else {
                 // Optionally, handle validation errors here.
+              }
+            },
+            child: Text('Save'),
+          ),
+        ],
+      );
+    },
+  );
+}
+
+void _showAddIncomeDialog(BuildContext context) {
+  double? incomeAmount;
+  String? incomeSource;
+
+  showDialog(
+    context: context,
+    builder: (ctx) {
+      return AlertDialog(
+        title: Text('Add Income'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              decoration: InputDecoration(labelText: 'Income Amount'),
+              keyboardType: TextInputType.number,
+              onChanged: (value) {
+                incomeAmount = double.tryParse(value);
+              },
+            ),
+            TextField(
+              decoration:
+                  InputDecoration(labelText: 'Income Source (optional)'),
+              onChanged: (value) {
+                incomeSource = value;
+              },
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () {
+              if (incomeAmount != null) {
+                print(
+                    'Income Added: Amount: $incomeAmount, Source: $incomeSource');
+                Navigator.pop(context);
               }
             },
             child: Text('Save'),

@@ -1,1 +1,0 @@
- C:\\Users\\proge\\student-budget-tracker-2\\.dart_tool\\flutter_build\\9f0fe239c0566a5643024da49051d9da\\native_assets.yaml: 
