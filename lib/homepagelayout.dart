@@ -3,6 +3,8 @@ import 'package:fl_chart/fl_chart.dart';
 import 'settingspage.dart';
 import 'categoryview.dart';
 import 'addcategory.dart';
+import 'dining/diningbalance.dart';
+import 'dining/diningbalancepage.dart';
 
 const Color primaryColor = Color(0xFF4C7CFF);
 const Color secondaryColor = Color(0xFF37BFB4);
@@ -54,6 +56,7 @@ class _HomePageState extends State<HomePage> {
     'Entertainment',
     'Bills'
   ];
+  // SASHA'S CODE. Adds the new category to "Select Category" list.
   void addCustomCategory(String category) {
     setState(() {
       categories.add(category);
@@ -85,7 +88,6 @@ class _HomePageState extends State<HomePage> {
                 style: subheadingStyle,
               ),
               SizedBox(height: 10),
-              // Dropdown button for category selection using CategoryDropdown widget
               CategoryDropdown(
                 categories: categories,
                 onCategoryAdded: addCustomCategory,
@@ -111,7 +113,7 @@ class _HomePageState extends State<HomePage> {
               categoryLabel('Transport', 25.0),
               categoryLabel('Entertainment', 20.0),
               categoryLabel('Bills', 15.0),
-              SizedBox(height: 20),
+              SizedBox(height: 20), // custom category box
 
               // Button to Add New Expense
               ElevatedButton(
@@ -407,6 +409,7 @@ class _CategoryDropdownState extends State<CategoryDropdown> {
     );
   }
 
+  // SASHA'S CODE. Allows users to enter a custom name for the new category.
   void _showAddCategoryDialog(BuildContext context) {
     String newCategory = '';
 
@@ -478,6 +481,7 @@ class NavigationDrawer extends StatelessWidget {
               );
             },
           ),
+          // SASHA'S CODE. Adds a separate page from the navigation bar for users to manage their expense categories.
           ListTile(
             leading: Icon(Icons.add),
             title: Text('Add Category'),
@@ -485,11 +489,22 @@ class NavigationDrawer extends StatelessWidget {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => AddCategoryPage(
+                  builder: (context) => AddCategoryPage( // navigates users to new page
                     onCategoryAdded: () {
-                      // Refresh logic can be added if needed.
                     },
                   ),
+                ),
+              );
+            },
+          ),
+          ListTile(
+            leading: Icon(Icons.restaurant_menu),
+            title: Text('Dining Balances'),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const DiningBalancePage(),
                 ),
               );
             },
