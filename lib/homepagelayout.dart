@@ -12,10 +12,15 @@ const Color secondaryColor = Color(0xFF6C63FF); // Violet-blue
 const Color accentColor = Color(0xFFFFC75F); // Soft yellow
 const Color dangerColor = Color(0xFFFF6F61); // Coral red
 
-TextStyle headingStyle = TextStyle(
+TextStyle header = TextStyle(
   fontSize: 26,
+  color: Colors.white,
+);
+
+TextStyle heading = TextStyle(
+  fontSize: 20,
   fontWeight: FontWeight.bold,
-  color: primaryColor,
+  color: Colors.black,
 );
 
 TextStyle subheadingStyle = TextStyle(
@@ -55,7 +60,7 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Home'),
+        title: Text('Home', style: header),
         centerTitle: true,
         backgroundColor: primaryColor,
       ),
@@ -66,7 +71,7 @@ class _HomePageState extends State<HomePage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text('Welcome to Budget Dragon!', style: headingStyle),
+              Text('Welcome to Budget Dragon!', style: heading),
               SizedBox(height: 20),
               Text('Select Expense Category', style: subheadingStyle),
               SizedBox(height: 10),
@@ -158,7 +163,7 @@ class _HomePageState extends State<HomePage> {
         title: 'Transport',
         radius: 60,
         titleStyle: TextStyle(
-            fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
+            fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white),
       ),
       PieChartSectionData(
         value: 20,
@@ -166,7 +171,7 @@ class _HomePageState extends State<HomePage> {
         title: 'Entertainment',
         radius: 60,
         titleStyle: TextStyle(
-            fontSize: 18, fontWeight: FontWeight.bold, color: Colors.black),
+            fontSize: 13.5, fontWeight: FontWeight.bold, color: Colors.white),
       ),
       PieChartSectionData(
         value: 15,
@@ -420,7 +425,7 @@ class NavigationDrawer extends StatelessWidget {
               );
             },
           ),
-          ListTile(
+          ListTile( // SASHA'S CODE
             leading: Icon(Icons.restaurant_menu),
             title: Text('Dining Balances'),
             onTap: () {

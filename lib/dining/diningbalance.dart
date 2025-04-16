@@ -4,7 +4,7 @@ class DiningBalance {
   int mealSwipesLeftToday;
   int guestSwipes;
 
-  DiningBalance({
+  DiningBalance({ // constructor
     required this.diningDollars,
     required this.dragonDollars,
     required this.mealSwipesLeftToday,
@@ -12,12 +12,12 @@ class DiningBalance {
   });
 
   void update({
-    double? newDiningDollars,
+    double? newDiningDollars, // works with decimals
     double? newDragonDollars,
-    int? newMealSwipesLeftToday,
+    int? newMealSwipesLeftToday, // works with integers
     int? newGuestSwipes,
   }) {
-    if (newDiningDollars != null) diningDollars = newDiningDollars;
+    if (newDiningDollars != null) diningDollars = newDiningDollars; // updates the value if it is nott null
     if (newDragonDollars != null) dragonDollars = newDragonDollars;
     if (newMealSwipesLeftToday != null) mealSwipesLeftToday = newMealSwipesLeftToday;
     if (newGuestSwipes != null) guestSwipes = newGuestSwipes;

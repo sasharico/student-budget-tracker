@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 import 'diningbalance.dart';
 
-const Color primaryColor = Color(0xFF4C7CFF);
+const Color primaryColor = Color(0xFF2D2F41); // Dark bluish-gray
+
+TextStyle headingStyle = TextStyle(
+  fontSize: 26,
+  color: Colors.white,
+);
 
 class DiningBalancePage extends StatefulWidget {
   const DiningBalancePage({super.key});
@@ -81,7 +86,7 @@ class _DiningBalancePageState extends State<DiningBalancePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-          title: const Text("Dining Balances"),
+          title: Text("Dining Balances", style: headingStyle),
           backgroundColor: primaryColor,
       ),
       body: ListView(
