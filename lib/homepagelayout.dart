@@ -6,43 +6,36 @@ import 'addcategory.dart';
 import 'dining/diningbalance.dart';
 import 'dining/diningbalancepage.dart';
 
-const Color primaryColor = Color(0xFF4C7CFF);
-const Color secondaryColor = Color(0xFF37BFB4);
-const Color accentColor = Color(0xFFFF7043);
-const Color dangerColor = Color(0xFFEF5350);
+// Modern Color Palette
+const Color primaryColor = Color(0xFF2D2F41); // Dark bluish-gray
+const Color secondaryColor = Color(0xFF6C63FF); // Violet-blue
+const Color accentColor = Color(0xFFFFC75F); // Soft yellow
+const Color dangerColor = Color(0xFFFF6F61); // Coral red
 
 TextStyle headingStyle = TextStyle(
-  fontSize: 24,
+  fontSize: 26,
   fontWeight: FontWeight.bold,
   color: primaryColor,
 );
 
 TextStyle subheadingStyle = TextStyle(
-  fontSize: 18,
-  fontWeight: FontWeight.bold,
-  color: primaryColor,
+  fontSize: 20,
+  fontWeight: FontWeight.w600,
+  color: secondaryColor,
 );
 
 TextStyle categoryTextStyle = TextStyle(
   fontSize: 16,
-  color: Colors.black,
+  color: Colors.black87,
 );
 
 TextStyle buttonTextStyle = TextStyle(
   fontSize: 16,
-  fontWeight: FontWeight.w500,
+  fontWeight: FontWeight.bold,
   color: Colors.white,
 );
 
 class HomePage extends StatefulWidget {
-  // List of categories
-  /*final List<String> categories = const[
-    'Food',
-    'Transport',
-    'Entertainment',
-    'Bills'
-  ];*/
-
   const HomePage({super.key});
 
   @override
@@ -50,13 +43,8 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  List<String> categories = const [
-    'Food',
-    'Transport',
-    'Entertainment',
-    'Bills'
-  ];
-  // SASHA'S CODE. Adds the new category to "Select Category" list.
+  List<String> categories = ['Food', 'Transport', 'Entertainment', 'Bills'];
+
   void addCustomCategory(String category) {
     setState(() {
       categories.add(category);
@@ -78,15 +66,9 @@ class _HomePageState extends State<HomePage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text(
-                'Welcome to Budget Dragon!',
-                style: headingStyle,
-              ),
+              Text('Welcome to Budget Dragon!', style: headingStyle),
               SizedBox(height: 20),
-              Text(
-                'Select Expense Category',
-                style: subheadingStyle,
-              ),
+              Text('Select Expense Category', style: subheadingStyle),
               SizedBox(height: 10),
               CategoryDropdown(
                 categories: categories,
@@ -104,18 +86,13 @@ class _HomePageState extends State<HomePage> {
                 ),
               ),
               SizedBox(height: 20),
-              Text(
-                'Expense Categories',
-                style: subheadingStyle,
-              ),
+              Text('Expense Categories', style: subheadingStyle),
               SizedBox(height: 10),
               categoryLabel('Food', 40.0),
               categoryLabel('Transport', 25.0),
               categoryLabel('Entertainment', 20.0),
               categoryLabel('Bills', 15.0),
-              SizedBox(height: 20), // custom category box
-
-              // Button to Add New Expense
+              SizedBox(height: 20),
               ElevatedButton(
                 onPressed: () {
                   _showAddExpenseDialog(context);
@@ -130,13 +107,13 @@ class _HomePageState extends State<HomePage> {
                 ),
                 child: Text('Add New Expense', style: buttonTextStyle),
               ),
+              SizedBox(height: 10),
               ElevatedButton(
                 onPressed: () {
                   _showAddIncomeDialog(context);
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor:
-                      primaryColor, // Use a different color for income
+                  backgroundColor: accentColor,
                   padding:
                       EdgeInsets.symmetric(vertical: 12.0, horizontal: 30.0),
                   shape: RoundedRectangleBorder(
@@ -152,6 +129,56 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  Widget categoryLabel(String category, double amount) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5.0),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: <Widget>[
+          Text(category, style: categoryTextStyle),
+          Text('\$${amount.toStringAsFixed(2)}', style: categoryTextStyle),
+        ],
+      ),
+    );
+  }
+
+  List<PieChartSectionData> showingSections() {
+    return [
+      PieChartSectionData(
+        value: 40,
+        color: secondaryColor,
+        title: 'Food',
+        radius: 60,
+        titleStyle: TextStyle(
+            fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
+      ),
+      PieChartSectionData(
+        value: 25,
+        color: primaryColor,
+        title: 'Transport',
+        radius: 60,
+        titleStyle: TextStyle(
+            fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
+      ),
+      PieChartSectionData(
+        value: 20,
+        color: accentColor,
+        title: 'Entertainment',
+        radius: 60,
+        titleStyle: TextStyle(
+            fontSize: 18, fontWeight: FontWeight.bold, color: Colors.black),
+      ),
+      PieChartSectionData(
+        value: 15,
+        color: dangerColor,
+        title: 'Bills',
+        radius: 60,
+        titleStyle: TextStyle(
+            fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
+      ),
+    ];
+  }
+
   void _showAddExpenseDialog(BuildContext context) {
     String? selectedCategory;
     double? amount;
@@ -164,10 +191,18 @@ class _HomePageState extends State<HomePage> {
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              CategoryDropdown(
-                categories: categories,
-                onCategoryAdded:
-                    addCustomCategory, // Pass the same add function
+              DropdownButtonFormField<String>(
+                decoration: InputDecoration(labelText: 'Category'),
+                value: selectedCategory,
+                items: categories
+                    .map((category) => DropdownMenuItem(
+                          value: category,
+                          child: Text(category),
+                        ))
+                    .toList(),
+                onChanged: (value) {
+                  selectedCategory = value;
+                },
               ),
               TextField(
                 decoration: InputDecoration(labelText: 'Amount'),
@@ -199,178 +234,65 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget categoryLabel(String category, double amount) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: <Widget>[
-          Text(
-            category,
-            style: categoryTextStyle,
+  void _showAddIncomeDialog(BuildContext context) {
+    double? incomeAmount;
+    String? incomeSource;
+
+    showDialog(
+      context: context,
+      builder: (ctx) {
+        return AlertDialog(
+          title: Text('Add Income'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                decoration: InputDecoration(labelText: 'Income Amount'),
+                keyboardType: TextInputType.number,
+                onChanged: (value) {
+                  incomeAmount = double.tryParse(value);
+                },
+              ),
+              TextField(
+                decoration:
+                    InputDecoration(labelText: 'Income Source (optional)'),
+                onChanged: (value) {
+                  incomeSource = value;
+                },
+              ),
+            ],
           ),
-          Text(
-            '\$${amount.toStringAsFixed(2)}',
-            style: categoryTextStyle,
-          ),
-        ],
-      ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () {
+                if (incomeAmount != null) {
+                  print(
+                      'Income Added: Amount: $incomeAmount, Source: $incomeSource');
+                  Navigator.pop(context);
+                }
+              },
+              child: Text('Save'),
+            ),
+          ],
+        );
+      },
     );
   }
-
-  List<PieChartSectionData> showingSections() {
-    return [
-      PieChartSectionData(
-        value: 40,
-        color: primaryColor,
-        title: 'Food',
-        radius: 60,
-        titleStyle: TextStyle(
-            fontSize: 20, fontWeight: FontWeight.bold, color: Colors.black),
-      ),
-      PieChartSectionData(
-        value: 25,
-        color: secondaryColor,
-        title: 'Transport',
-        radius: 60,
-        titleStyle: TextStyle(
-            fontSize: 20, fontWeight: FontWeight.bold, color: Colors.black),
-      ),
-      PieChartSectionData(
-        value: 20,
-        color: accentColor,
-        title: 'Entertainment',
-        radius: 60,
-        titleStyle: TextStyle(
-            fontSize: 20, fontWeight: FontWeight.bold, color: Colors.black),
-      ),
-      PieChartSectionData(
-        value: 15,
-        color: dangerColor,
-        title: 'Bills',
-        radius: 60,
-        titleStyle: TextStyle(
-            fontSize: 20, fontWeight: FontWeight.bold, color: Colors.black),
-      ),
-    ];
-  }
 }
 
-// Shows a dialog for adding a new expense
-void _showAddExpenseDialog(BuildContext context) {
-  String? selectedCategory;
-  double? amount;
-
-  showDialog(
-    context: context,
-    builder: (ctx) {
-      return AlertDialog(
-        title: Text('Add New Expense'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            DropdownButtonFormField<String>(
-              decoration: InputDecoration(labelText: 'Category'),
-              value: selectedCategory,
-              items: ['Food', 'Entertainment', 'Transport', 'Bills']
-                  .map((category) => DropdownMenuItem(
-                        value: category,
-                        child: Text(category),
-                      ))
-                  .toList(),
-              onChanged: (value) {
-                selectedCategory = value;
-              },
-            ),
-            TextField(
-              decoration: InputDecoration(labelText: 'Amount'),
-              keyboardType: TextInputType.number,
-              onChanged: (value) {
-                amount = double.tryParse(value);
-              },
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () {
-              if (selectedCategory != null && amount != null) {
-                // Replace this with your storage logic if needed.
-                print(
-                    'Expense Added: Category: $selectedCategory, Amount: $amount');
-                Navigator.pop(context);
-              } else {
-                // Optionally, handle validation errors here.
-              }
-            },
-            child: Text('Save'),
-          ),
-        ],
-      );
-    },
-  );
-}
-
-void _showAddIncomeDialog(BuildContext context) {
-  double? incomeAmount;
-  String? incomeSource;
-
-  showDialog(
-    context: context,
-    builder: (ctx) {
-      return AlertDialog(
-        title: Text('Add Income'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              decoration: InputDecoration(labelText: 'Income Amount'),
-              keyboardType: TextInputType.number,
-              onChanged: (value) {
-                incomeAmount = double.tryParse(value);
-              },
-            ),
-            TextField(
-              decoration:
-                  InputDecoration(labelText: 'Income Source (optional)'),
-              onChanged: (value) {
-                incomeSource = value;
-              },
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () {
-              if (incomeAmount != null) {
-                print(
-                    'Income Added: Amount: $incomeAmount, Source: $incomeSource');
-                Navigator.pop(context);
-              }
-            },
-            child: Text('Save'),
-          ),
-        ],
-      );
-    },
-  );
-}
-
-// The CategoryDropdown widget allows selecting a category from a list.
 class CategoryDropdown extends StatefulWidget {
   final List<String> categories;
   final Function(String) onCategoryAdded;
 
-  const CategoryDropdown(
-      {super.key, required this.categories, required this.onCategoryAdded});
+  const CategoryDropdown({
+    super.key,
+    required this.categories,
+    required this.onCategoryAdded,
+  });
 
   @override
   _CategoryDropdownState createState() => _CategoryDropdownState();
@@ -395,7 +317,7 @@ class _CategoryDropdownState extends State<CategoryDropdown> {
         }
       },
       items: [
-        ...widget.categories.map<DropdownMenuItem<String>>((String value) {
+        ...widget.categories.map((String value) {
           return DropdownMenuItem<String>(
             value: value,
             child: Text(value),
@@ -409,7 +331,6 @@ class _CategoryDropdownState extends State<CategoryDropdown> {
     );
   }
 
-  // SASHA'S CODE. Allows users to enter a custom name for the new category.
   void _showAddCategoryDialog(BuildContext context) {
     String newCategory = '';
 
@@ -432,7 +353,7 @@ class _CategoryDropdownState extends State<CategoryDropdown> {
             TextButton(
               onPressed: () {
                 if (newCategory.isNotEmpty) {
-                  widget.onCategoryAdded(newCategory); // Add the new category
+                  widget.onCategoryAdded(newCategory);
                   Navigator.pop(ctx);
                 }
               },
@@ -455,7 +376,11 @@ class NavigationDrawer extends StatelessWidget {
         padding: EdgeInsets.zero,
         children: <Widget>[
           DrawerHeader(
-            decoration: BoxDecoration(color: Color(0xFF4C7CFF)),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [primaryColor, secondaryColor],
+              ),
+            ),
             child: Text(
               'Menu',
               style: TextStyle(color: Colors.white, fontSize: 24),
@@ -481,7 +406,6 @@ class NavigationDrawer extends StatelessWidget {
               );
             },
           ),
-          // SASHA'S CODE. Adds a separate page from the navigation bar for users to manage their expense categories.
           ListTile(
             leading: Icon(Icons.add),
             title: Text('Add Category'),
@@ -489,9 +413,8 @@ class NavigationDrawer extends StatelessWidget {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => AddCategoryPage( // navigates users to new page
-                    onCategoryAdded: () {
-                    },
+                  builder: (context) => AddCategoryPage(
+                    onCategoryAdded: () {},
                   ),
                 ),
               );
