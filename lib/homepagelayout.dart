@@ -319,6 +319,24 @@ class _CategoryDropdownState extends State<CategoryDropdown> {
           setState(() {
             _selectedCategory = newValue;
           });
+
+          // Show popup dialog when a category is selected
+          showDialog(
+            context: context,
+            builder: (BuildContext context) {
+              return AlertDialog(
+                title: Text(newValue!), // Show selected category name
+                content: Text(
+                    'You selected "$newValue" as your category. Below are your expenses in this category:'), // Optional message
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: Text('OK'),
+                  ),
+                ],
+              );
+            },
+          );
         }
       },
       items: [
@@ -425,7 +443,8 @@ class NavigationDrawer extends StatelessWidget {
               );
             },
           ),
-          ListTile( // SASHA'S CODE
+          ListTile(
+            // SASHA'S CODE
             leading: Icon(Icons.restaurant_menu),
             title: Text('Dining Balances'),
             onTap: () {
