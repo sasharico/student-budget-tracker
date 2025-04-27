@@ -6,42 +6,21 @@ import 'addcategory.dart';
 import 'dining/diningbalance.dart';
 import 'dining/diningbalancepage.dart';
 
-// Modern Color Palette
-const Color primaryColor = Color(0xFF2D2F41); // Dark bluish-gray
-const Color secondaryColor = Color(0xFF6C63FF); // Violet-blue
-const Color accentColor = Color(0xFFFFC75F); // Soft yellow
-const Color dangerColor = Color(0xFFFF6F61); // Coral red
+// Colors
+const Color primaryColor = Color(0xFF2D2F41);
+const Color secondaryColor = Color(0xFF6C63FF);
+const Color accentColor = Color(0xFFFFC75F);
+const Color dangerColor = Color(0xFFFF6F61);
 
-TextStyle header = TextStyle(
-  fontSize: 26,
-  color: Colors.white,
-);
-
-TextStyle heading = TextStyle(
-  fontSize: 20,
-  fontWeight: FontWeight.bold,
-  color: Colors.black,
-);
-
-TextStyle subheadingStyle = TextStyle(
-  fontSize: 20,
-  fontWeight: FontWeight.w600,
-  color: secondaryColor,
-);
-
-TextStyle categoryTextStyle = TextStyle(
-  fontSize: 16,
-  color: Colors.black87,
-);
-
-TextStyle buttonTextStyle = TextStyle(
-  fontSize: 16,
-  fontWeight: FontWeight.bold,
-  color: Colors.white,
-);
+TextStyle header = TextStyle(fontSize: 26, color: Colors.white);
+TextStyle heading = TextStyle(fontSize: 22, fontWeight: FontWeight.bold);
+TextStyle subheadingStyle = TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: secondaryColor);
+TextStyle buttonTextStyle = TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white);
 
 class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+  final VoidCallback onToggleTheme;
+
+  const HomePage({super.key, required this.onToggleTheme});
 
   @override
   _HomePageState createState() => _HomePageState();
@@ -49,10 +28,17 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   List<String> categories = ['Food', 'Transport', 'Entertainment', 'Bills'];
+  bool isCoopModeEnabled = false;
 
   void addCustomCategory(String category) {
     setState(() {
       categories.add(category);
+    });
+  }
+
+  void toggleCoopMode(bool value) {
+    setState(() {
+      isCoopModeEnabled = value;
     });
   }
 
@@ -63,15 +49,53 @@ class _HomePageState extends State<HomePage> {
         title: Text('Home', style: header),
         centerTitle: true,
         backgroundColor: primaryColor,
+        actions: [
+          IconButton(
+            icon: Icon(Icons.brightness_6),
+            onPressed: widget.onToggleTheme,
+          ),
+        ],
       ),
-      drawer: NavigationDrawer(),
-      body: Padding(
+      drawer: AppNavigationDrawer(),
+      body: Container(
+        width: double.infinity,
         padding: const EdgeInsets.all(16.0),
         child: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text('Welcome to Budget Dragon!', style: heading),
+              Card(
+                elevation: 4,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                child: Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Welcome to Budget Dragon!', style: heading),
+                      SizedBox(height: 10),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              isCoopModeEnabled
+                                  ? 'Tracking income and saving for your academic term!'
+                                  : 'Tracking expenses for your academic term!',
+                              style: TextStyle(fontSize: 16),
+                            ),
+                          ),
+                          Switch(
+                            value: isCoopModeEnabled,
+                            onChanged: toggleCoopMode,
+                            activeColor: secondaryColor,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
               SizedBox(height: 20),
               Text('Select Expense Category', style: subheadingStyle),
               SizedBox(height: 10),
@@ -79,51 +103,75 @@ class _HomePageState extends State<HomePage> {
                 categories: categories,
                 onCategoryAdded: addCustomCategory,
               ),
-              SizedBox(
-                height: 250,
-                child: PieChart(
-                  PieChartData(
-                    sections: showingSections(),
-                    borderData: FlBorderData(show: false),
-                    sectionsSpace: 0,
-                    centerSpaceRadius: 40,
+              SizedBox(height: 20),
+              Text('Expenses Overview', style: subheadingStyle),
+              SizedBox(height: 10),
+              Card(
+                elevation: 4,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                child: Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: SizedBox(
+                    height: 220,
+                    child: BarChart(
+                      BarChartData(
+                        gridData: FlGridData(show: false),
+                        borderData: FlBorderData(show: false),
+                        titlesData: FlTitlesData(
+                          bottomTitles: AxisTitles(
+                            sideTitles: SideTitles(
+                              showTitles: true,
+                              reservedSize: 32,
+                              getTitlesWidget: (value, meta) {
+                                switch (value.toInt()) {
+                                  case 0:
+                                    return Text('Food');
+                                  case 1:
+                                    return Text('Transport');
+                                  case 2:
+                                    return Text('Entertainment');
+                                  case 3:
+                                    return Text('Bills');
+                                  default:
+                                    return Text('');
+                                }
+                              },
+                            ),
+                          ),
+                          leftTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                          topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                          rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                        ),
+                        barGroups: [
+                          BarChartGroupData(x: 0, barRods: [BarChartRodData(toY: 400, color: secondaryColor, borderRadius: BorderRadius.circular(6))]),
+                          BarChartGroupData(x: 1, barRods: [BarChartRodData(toY: 320, color: primaryColor, borderRadius: BorderRadius.circular(6))]),
+                          BarChartGroupData(x: 2, barRods: [BarChartRodData(toY: 420, color: accentColor, borderRadius: BorderRadius.circular(6))]),
+                          BarChartGroupData(x: 3, barRods: [BarChartRodData(toY: 220, color: dangerColor, borderRadius: BorderRadius.circular(6))]),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ),
-              SizedBox(height: 20),
-              Text('Expense Categories', style: subheadingStyle),
-              SizedBox(height: 10),
-              categoryLabel('Food', 40.0),
-              categoryLabel('Transport', 25.0),
-              categoryLabel('Entertainment', 20.0),
-              categoryLabel('Bills', 15.0),
-              SizedBox(height: 20),
+              SizedBox(height: 30),
               ElevatedButton(
-                onPressed: () {
-                  _showAddExpenseDialog(context);
-                },
+                onPressed: () => _showAddExpenseDialog(context),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: secondaryColor,
-                  padding:
-                      EdgeInsets.symmetric(vertical: 12.0, horizontal: 30.0),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30.0),
-                  ),
+                  padding: EdgeInsets.symmetric(vertical: 14.0, horizontal: 30.0),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30.0)),
+                  elevation: 6,
                 ),
                 child: Text('Add New Expense', style: buttonTextStyle),
               ),
               SizedBox(height: 10),
               ElevatedButton(
-                onPressed: () {
-                  _showAddIncomeDialog(context);
-                },
+                onPressed: () => _showAddIncomeDialog(context),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: accentColor,
-                  padding:
-                      EdgeInsets.symmetric(vertical: 12.0, horizontal: 30.0),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30.0),
-                  ),
+                  padding: EdgeInsets.symmetric(vertical: 14.0, horizontal: 30.0),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30.0)),
+                  elevation: 6,
                 ),
                 child: Text('Add Income', style: buttonTextStyle),
               ),
@@ -132,56 +180,6 @@ class _HomePageState extends State<HomePage> {
         ),
       ),
     );
-  }
-
-  Widget categoryLabel(String category, double amount) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: <Widget>[
-          Text(category, style: categoryTextStyle),
-          Text('\$${amount.toStringAsFixed(2)}', style: categoryTextStyle),
-        ],
-      ),
-    );
-  }
-
-  List<PieChartSectionData> showingSections() {
-    return [
-      PieChartSectionData(
-        value: 40,
-        color: secondaryColor,
-        title: 'Food',
-        radius: 60,
-        titleStyle: TextStyle(
-            fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
-      ),
-      PieChartSectionData(
-        value: 25,
-        color: primaryColor,
-        title: 'Transport',
-        radius: 60,
-        titleStyle: TextStyle(
-            fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white),
-      ),
-      PieChartSectionData(
-        value: 20,
-        color: accentColor,
-        title: 'Entertainment',
-        radius: 60,
-        titleStyle: TextStyle(
-            fontSize: 13.5, fontWeight: FontWeight.bold, color: Colors.white),
-      ),
-      PieChartSectionData(
-        value: 15,
-        color: dangerColor,
-        title: 'Bills',
-        radius: 60,
-        titleStyle: TextStyle(
-            fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
-      ),
-    ];
   }
 
   void _showAddExpenseDialog(BuildContext context) {
@@ -199,35 +197,22 @@ class _HomePageState extends State<HomePage> {
               DropdownButtonFormField<String>(
                 decoration: InputDecoration(labelText: 'Category'),
                 value: selectedCategory,
-                items: categories
-                    .map((category) => DropdownMenuItem(
-                          value: category,
-                          child: Text(category),
-                        ))
-                    .toList(),
-                onChanged: (value) {
-                  selectedCategory = value;
-                },
+                items: categories.map((category) => DropdownMenuItem(value: category, child: Text(category))).toList(),
+                onChanged: (value) => selectedCategory = value,
               ),
               TextField(
                 decoration: InputDecoration(labelText: 'Amount'),
                 keyboardType: TextInputType.number,
-                onChanged: (value) {
-                  amount = double.tryParse(value);
-                },
+                onChanged: (value) => amount = double.tryParse(value),
               ),
             ],
           ),
           actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text('Cancel'),
-            ),
+            TextButton(onPressed: () => Navigator.pop(context), child: Text('Cancel')),
             TextButton(
               onPressed: () {
                 if (selectedCategory != null && amount != null) {
-                  print(
-                      'Expense Added: Category: $selectedCategory, Amount: $amount');
+                  print('Expense Added: $selectedCategory, Amount: $amount');
                   Navigator.pop(context);
                 }
               },
@@ -254,29 +239,20 @@ class _HomePageState extends State<HomePage> {
               TextField(
                 decoration: InputDecoration(labelText: 'Income Amount'),
                 keyboardType: TextInputType.number,
-                onChanged: (value) {
-                  incomeAmount = double.tryParse(value);
-                },
+                onChanged: (value) => incomeAmount = double.tryParse(value),
               ),
               TextField(
-                decoration:
-                    InputDecoration(labelText: 'Income Source (optional)'),
-                onChanged: (value) {
-                  incomeSource = value;
-                },
+                decoration: InputDecoration(labelText: 'Income Source (optional)'),
+                onChanged: (value) => incomeSource = value,
               ),
             ],
           ),
           actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text('Cancel'),
-            ),
+            TextButton(onPressed: () => Navigator.pop(context), child: Text('Cancel')),
             TextButton(
               onPressed: () {
                 if (incomeAmount != null) {
-                  print(
-                      'Income Added: Amount: $incomeAmount, Source: $incomeSource');
+                  print('Income Added: Amount: $incomeAmount, Source: $incomeSource');
                   Navigator.pop(context);
                 }
               },
@@ -289,15 +265,12 @@ class _HomePageState extends State<HomePage> {
   }
 }
 
+// CategoryDropdown
 class CategoryDropdown extends StatefulWidget {
   final List<String> categories;
   final Function(String) onCategoryAdded;
 
-  const CategoryDropdown({
-    super.key,
-    required this.categories,
-    required this.onCategoryAdded,
-  });
+  const CategoryDropdown({super.key, required this.categories, required this.onCategoryAdded});
 
   @override
   _CategoryDropdownState createState() => _CategoryDropdownState();
@@ -319,37 +292,21 @@ class _CategoryDropdownState extends State<CategoryDropdown> {
           setState(() {
             _selectedCategory = newValue;
           });
-
-          // Show popup dialog when a category is selected
           showDialog(
             context: context,
             builder: (BuildContext context) {
               return AlertDialog(
-                title: Text(newValue!), // Show selected category name
-                content: Text(
-                    'You selected "$newValue" as your category. Below are your expenses in this category:'), // Optional message
-                actions: [
-                  TextButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: Text('OK'),
-                  ),
-                ],
+                title: Text(newValue!),
+                content: Text('You selected \"$newValue\".'),
+                actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: Text('OK'))],
               );
             },
           );
         }
       },
       items: [
-        ...widget.categories.map((String value) {
-          return DropdownMenuItem<String>(
-            value: value,
-            child: Text(value),
-          );
-        }).toList(),
-        DropdownMenuItem<String>(
-          value: 'Add Custom Category',
-          child: Text('Add Custom Category'),
-        ),
+        ...widget.categories.map((String value) => DropdownMenuItem<String>(value: value, child: Text(value))),
+        DropdownMenuItem<String>(value: 'Add Custom Category', child: Text('Add Custom Category')),
       ],
     );
   }
@@ -364,15 +321,10 @@ class _CategoryDropdownState extends State<CategoryDropdown> {
           title: Text('Enter New Category'),
           content: TextField(
             decoration: InputDecoration(labelText: 'Category Name'),
-            onChanged: (value) {
-              newCategory = value;
-            },
+            onChanged: (value) => newCategory = value,
           ),
           actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: Text('Cancel'),
-            ),
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Cancel')),
             TextButton(
               onPressed: () {
                 if (newCategory.isNotEmpty) {
@@ -389,88 +341,46 @@ class _CategoryDropdownState extends State<CategoryDropdown> {
   }
 }
 
-class NavigationDrawer extends StatelessWidget {
-  const NavigationDrawer({super.key});
+// AppNavigationDrawer
+class AppNavigationDrawer extends StatelessWidget {
+  const AppNavigationDrawer({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Drawer(
       child: ListView(
         padding: EdgeInsets.zero,
-        children: <Widget>[
+        children: [
           DrawerHeader(
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [primaryColor, secondaryColor],
-              ),
+              gradient: LinearGradient(colors: [primaryColor, secondaryColor]),
             ),
-            child: Text(
-              'Menu',
-              style: TextStyle(color: Colors.white, fontSize: 24),
-            ),
+            child: Text('Menu', style: TextStyle(color: Colors.white, fontSize: 24)),
           ),
           ListTile(
             leading: Icon(Icons.home),
             title: Text('Home'),
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => HomePage()),
-              );
-            },
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => HomePage(onToggleTheme: () {}))),
           ),
           ListTile(
             leading: Icon(Icons.category),
             title: Text('Category View'),
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => CategoryView()),
-              );
-            },
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => CategoryView())),
           ),
           ListTile(
             leading: Icon(Icons.add),
             title: Text('Add Category'),
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => AddCategoryPage(
-                    onCategoryAdded: () {},
-                  ),
-                ),
-              );
-            },
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => AddCategoryPage(onCategoryAdded: () {}))),
           ),
           ListTile(
-            // SASHA'S CODE
             leading: Icon(Icons.restaurant_menu),
             title: Text('Dining Balances'),
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => const DiningBalancePage(),
-                ),
-              );
-            },
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => DiningBalancePage())),
           ),
           ListTile(
             leading: Icon(Icons.settings),
             title: Text('Settings'),
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => SettingsPage(
-                    onTabTapped: () {
-                      Navigator.pop(context);
-                    },
-                  ),
-                ),
-              );
-            },
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => SettingsPage(onToggleCoopMode: (value) {}, coopModeStatus: false))),
           ),
         ],
       ),
