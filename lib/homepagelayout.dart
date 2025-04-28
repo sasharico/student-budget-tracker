@@ -14,8 +14,10 @@ const Color dangerColor = Color(0xFFFF6F61);
 
 TextStyle header = TextStyle(fontSize: 26, color: Colors.white);
 TextStyle heading = TextStyle(fontSize: 22, fontWeight: FontWeight.bold);
-TextStyle subheadingStyle = TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: secondaryColor);
-TextStyle buttonTextStyle = TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white);
+TextStyle subheadingStyle =
+    TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: secondaryColor);
+TextStyle buttonTextStyle =
+    TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white);
 
 class HomePage extends StatefulWidget {
   final VoidCallback onToggleTheme;
@@ -66,7 +68,8 @@ class _HomePageState extends State<HomePage> {
             children: <Widget>[
               Card(
                 elevation: 4,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(15)),
                 child: Padding(
                   padding: const EdgeInsets.all(16.0),
                   child: Column(
@@ -108,7 +111,8 @@ class _HomePageState extends State<HomePage> {
               SizedBox(height: 10),
               Card(
                 elevation: 4,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(15)),
                 child: Padding(
                   padding: const EdgeInsets.all(8.0),
                   child: SizedBox(
@@ -138,15 +142,38 @@ class _HomePageState extends State<HomePage> {
                               },
                             ),
                           ),
-                          leftTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                          topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                          rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                          leftTitles: AxisTitles(
+                              sideTitles: SideTitles(showTitles: false)),
+                          topTitles: AxisTitles(
+                              sideTitles: SideTitles(showTitles: false)),
+                          rightTitles: AxisTitles(
+                              sideTitles: SideTitles(showTitles: false)),
                         ),
                         barGroups: [
-                          BarChartGroupData(x: 0, barRods: [BarChartRodData(toY: 400, color: secondaryColor, borderRadius: BorderRadius.circular(6))]),
-                          BarChartGroupData(x: 1, barRods: [BarChartRodData(toY: 320, color: primaryColor, borderRadius: BorderRadius.circular(6))]),
-                          BarChartGroupData(x: 2, barRods: [BarChartRodData(toY: 420, color: accentColor, borderRadius: BorderRadius.circular(6))]),
-                          BarChartGroupData(x: 3, barRods: [BarChartRodData(toY: 220, color: dangerColor, borderRadius: BorderRadius.circular(6))]),
+                          BarChartGroupData(x: 0, barRods: [
+                            BarChartRodData(
+                                toY: 400,
+                                color: secondaryColor,
+                                borderRadius: BorderRadius.circular(6))
+                          ]),
+                          BarChartGroupData(x: 1, barRods: [
+                            BarChartRodData(
+                                toY: 320,
+                                color: primaryColor,
+                                borderRadius: BorderRadius.circular(6))
+                          ]),
+                          BarChartGroupData(x: 2, barRods: [
+                            BarChartRodData(
+                                toY: 420,
+                                color: accentColor,
+                                borderRadius: BorderRadius.circular(6))
+                          ]),
+                          BarChartGroupData(x: 3, barRods: [
+                            BarChartRodData(
+                                toY: 220,
+                                color: dangerColor,
+                                borderRadius: BorderRadius.circular(6))
+                          ]),
                         ],
                       ),
                     ),
@@ -158,8 +185,10 @@ class _HomePageState extends State<HomePage> {
                 onPressed: () => _showAddExpenseDialog(context),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: secondaryColor,
-                  padding: EdgeInsets.symmetric(vertical: 14.0, horizontal: 30.0),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30.0)),
+                  padding:
+                      EdgeInsets.symmetric(vertical: 14.0, horizontal: 30.0),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(30.0)),
                   elevation: 6,
                 ),
                 child: Text('Add New Expense', style: buttonTextStyle),
@@ -169,8 +198,10 @@ class _HomePageState extends State<HomePage> {
                 onPressed: () => _showAddIncomeDialog(context),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: accentColor,
-                  padding: EdgeInsets.symmetric(vertical: 14.0, horizontal: 30.0),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30.0)),
+                  padding:
+                      EdgeInsets.symmetric(vertical: 14.0, horizontal: 30.0),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(30.0)),
                   elevation: 6,
                 ),
                 child: Text('Add Income', style: buttonTextStyle),
@@ -197,7 +228,10 @@ class _HomePageState extends State<HomePage> {
               DropdownButtonFormField<String>(
                 decoration: InputDecoration(labelText: 'Category'),
                 value: selectedCategory,
-                items: categories.map((category) => DropdownMenuItem(value: category, child: Text(category))).toList(),
+                items: categories
+                    .map((category) => DropdownMenuItem(
+                        value: category, child: Text(category)))
+                    .toList(),
                 onChanged: (value) => selectedCategory = value,
               ),
               TextField(
@@ -208,11 +242,45 @@ class _HomePageState extends State<HomePage> {
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context), child: Text('Cancel')),
+            TextButton(
+                onPressed: () => Navigator.pop(context), child: Text('Cancel')),
             TextButton(
               onPressed: () {
-                if (selectedCategory != null && amount != null) {
-                  print('Expense Added: $selectedCategory, Amount: $amount');
+                if (selectedCategory == null) {
+                  // Show error if no category selected
+                  showDialog(
+                    context: context,
+                    builder: (ctx) => AlertDialog(
+                      title: Text('Missing Category'),
+                      content: Text(
+                          'Please select a category before saving the expense.'),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(ctx),
+                          child: Text('OK'),
+                        ),
+                      ],
+                    ),
+                  );
+                } else if (amount == null) {
+                  // Optional: handle missing amount too
+                  showDialog(
+                    context: context,
+                    builder: (ctx) => AlertDialog(
+                      title: Text('Missing Amount'),
+                      content: Text(
+                          'Please enter a valid amount before saving the expense.'),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(ctx),
+                          child: Text('OK'),
+                        ),
+                      ],
+                    ),
+                  );
+                } else {
+                  print(
+                      'Expense Added: Category: $selectedCategory, Amount: $amount');
                   Navigator.pop(context);
                 }
               },
@@ -242,17 +310,20 @@ class _HomePageState extends State<HomePage> {
                 onChanged: (value) => incomeAmount = double.tryParse(value),
               ),
               TextField(
-                decoration: InputDecoration(labelText: 'Income Source (optional)'),
+                decoration:
+                    InputDecoration(labelText: 'Income Source (optional)'),
                 onChanged: (value) => incomeSource = value,
               ),
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context), child: Text('Cancel')),
+            TextButton(
+                onPressed: () => Navigator.pop(context), child: Text('Cancel')),
             TextButton(
               onPressed: () {
                 if (incomeAmount != null) {
-                  print('Income Added: Amount: $incomeAmount, Source: $incomeSource');
+                  print(
+                      'Income Added: Amount: $incomeAmount, Source: $incomeSource');
                   Navigator.pop(context);
                 }
               },
@@ -270,7 +341,8 @@ class CategoryDropdown extends StatefulWidget {
   final List<String> categories;
   final Function(String) onCategoryAdded;
 
-  const CategoryDropdown({super.key, required this.categories, required this.onCategoryAdded});
+  const CategoryDropdown(
+      {super.key, required this.categories, required this.onCategoryAdded});
 
   @override
   _CategoryDropdownState createState() => _CategoryDropdownState();
@@ -298,15 +370,21 @@ class _CategoryDropdownState extends State<CategoryDropdown> {
               return AlertDialog(
                 title: Text(newValue!),
                 content: Text('You selected \"$newValue\".'),
-                actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: Text('OK'))],
+                actions: [
+                  TextButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: Text('OK'))
+                ],
               );
             },
           );
         }
       },
       items: [
-        ...widget.categories.map((String value) => DropdownMenuItem<String>(value: value, child: Text(value))),
-        DropdownMenuItem<String>(value: 'Add Custom Category', child: Text('Add Custom Category')),
+        ...widget.categories.map((String value) =>
+            DropdownMenuItem<String>(value: value, child: Text(value))),
+        DropdownMenuItem<String>(
+            value: 'Add Custom Category', child: Text('Add Custom Category')),
       ],
     );
   }
@@ -324,7 +402,8 @@ class _CategoryDropdownState extends State<CategoryDropdown> {
             onChanged: (value) => newCategory = value,
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Cancel')),
+            TextButton(
+                onPressed: () => Navigator.pop(ctx), child: Text('Cancel')),
             TextButton(
               onPressed: () {
                 if (newCategory.isNotEmpty) {
@@ -355,32 +434,46 @@ class AppNavigationDrawer extends StatelessWidget {
             decoration: BoxDecoration(
               gradient: LinearGradient(colors: [primaryColor, secondaryColor]),
             ),
-            child: Text('Menu', style: TextStyle(color: Colors.white, fontSize: 24)),
+            child: Text('Menu',
+                style: TextStyle(color: Colors.white, fontSize: 24)),
           ),
           ListTile(
             leading: Icon(Icons.home),
             title: Text('Home'),
-            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => HomePage(onToggleTheme: () {}))),
+            onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (context) => HomePage(onToggleTheme: () {}))),
           ),
           ListTile(
             leading: Icon(Icons.category),
             title: Text('Category View'),
-            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => CategoryView())),
+            onTap: () => Navigator.push(context,
+                MaterialPageRoute(builder: (context) => CategoryView())),
           ),
           ListTile(
             leading: Icon(Icons.add),
             title: Text('Add Category'),
-            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => AddCategoryPage(onCategoryAdded: () {}))),
+            onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (context) =>
+                        AddCategoryPage(onCategoryAdded: () {}))),
           ),
           ListTile(
             leading: Icon(Icons.restaurant_menu),
             title: Text('Dining Balances'),
-            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => DiningBalancePage())),
+            onTap: () => Navigator.push(context,
+                MaterialPageRoute(builder: (context) => DiningBalancePage())),
           ),
           ListTile(
             leading: Icon(Icons.settings),
             title: Text('Settings'),
-            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => SettingsPage(onToggleCoopMode: (value) {}, coopModeStatus: false))),
+            onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (context) => SettingsPage(
+                        onToggleCoopMode: (value) {}, coopModeStatus: false))),
           ),
         ],
       ),
