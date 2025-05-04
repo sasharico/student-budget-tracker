@@ -1,0 +1,2 @@
+C:/Users/danya/Documents/student-budget-tracker/android/app/.cxx/Debug/2j416j3m/x86_64/CMakeFiles/edit_cache.dir
+C:/Users/danya/Documents/student-budget-tracker/android/app/.cxx/Debug/2j416j3m/x86_64/CMakeFiles/rebuild_cache.dir
