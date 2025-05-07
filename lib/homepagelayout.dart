@@ -5,6 +5,7 @@ import 'categoryview.dart';
 import 'addcategory.dart';
 import 'dining/diningbalance.dart';
 import 'dining/diningbalancepage.dart';
+import 'studentdiscountpage.dart';
 
 // Colors
 const Color primaryColor = Color(0xFF2D2F41);
@@ -15,9 +16,9 @@ const Color dangerColor = Color(0xFFFF6F61);
 TextStyle header = TextStyle(fontSize: 26, color: Colors.white);
 TextStyle heading = TextStyle(fontSize: 22, fontWeight: FontWeight.bold);
 TextStyle subheadingStyle =
-    TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: secondaryColor);
+TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: secondaryColor);
 TextStyle buttonTextStyle =
-    TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white);
+TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white);
 
 class HomePage extends StatefulWidget {
   final VoidCallback onToggleTheme;
@@ -186,7 +187,7 @@ class _HomePageState extends State<HomePage> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: secondaryColor,
                   padding:
-                      EdgeInsets.symmetric(vertical: 14.0, horizontal: 30.0),
+                  EdgeInsets.symmetric(vertical: 14.0, horizontal: 30.0),
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(30.0)),
                   elevation: 6,
@@ -199,7 +200,7 @@ class _HomePageState extends State<HomePage> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: accentColor,
                   padding:
-                      EdgeInsets.symmetric(vertical: 14.0, horizontal: 30.0),
+                  EdgeInsets.symmetric(vertical: 14.0, horizontal: 30.0),
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(30.0)),
                   elevation: 6,
@@ -230,7 +231,7 @@ class _HomePageState extends State<HomePage> {
                 value: selectedCategory,
                 items: categories
                     .map((category) => DropdownMenuItem(
-                        value: category, child: Text(category)))
+                    value: category, child: Text(category)))
                     .toList(),
                 onChanged: (value) => selectedCategory = value,
               ),
@@ -247,7 +248,6 @@ class _HomePageState extends State<HomePage> {
             TextButton(
               onPressed: () {
                 if (selectedCategory == null) {
-                  // Show error if no category selected
                   showDialog(
                     context: context,
                     builder: (ctx) => AlertDialog(
@@ -263,7 +263,6 @@ class _HomePageState extends State<HomePage> {
                     ),
                   );
                 } else if (amount == null) {
-                  // Optional: handle missing amount too
                   showDialog(
                     context: context,
                     builder: (ctx) => AlertDialog(
@@ -311,7 +310,7 @@ class _HomePageState extends State<HomePage> {
               ),
               TextField(
                 decoration:
-                    InputDecoration(labelText: 'Income Source (optional)'),
+                InputDecoration(labelText: 'Income Source (optional)'),
                 onChanged: (value) => incomeSource = value,
               ),
             ],
@@ -473,7 +472,16 @@ class AppNavigationDrawer extends StatelessWidget {
                 context,
                 MaterialPageRoute(
                     builder: (context) => SettingsPage(
-                        onToggleCoopMode: (value) {}, coopModeStatus: false))),
+                        onToggleCoopMode: (value) {},
+                        coopModeStatus: false))),
+          ),
+          ListTile(
+            leading: Icon(Icons.local_offer),
+            title: Text('Student Discounts'),
+            onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (context) => StudentDiscountPage())),
           ),
         ],
       ),
