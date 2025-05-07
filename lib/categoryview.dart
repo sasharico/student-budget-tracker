@@ -10,7 +10,7 @@ class CategoryView extends StatefulWidget {
 
 class _CategoryViewState extends State<CategoryView> {
   static const _prefsKeyInitialized = 'categories_initialized';
-  static const _prefsKeyList        = 'categories_list';
+  static const _prefsKeyList = 'categories_list';
 
   static const List<String> _defaultCategories = [
     'Food',
@@ -82,62 +82,135 @@ class _CategoryViewState extends State<CategoryView> {
       appBar: AppBar(
         title: const Text("Category View"),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // 1) List with completion bars and percentage
-            Expanded(
-              child: _categories.isEmpty
-                  ? const Center(child: Text('No categories yet.'))
-                  : ListView.builder(
-                itemCount: _categories.length,
-                itemBuilder: (context, index) {
-                  final name = _categories[index];
-                  final progress = _progress[name] ?? 0.0;
-                  final percent = (progress * 100).toStringAsFixed(0);
-                  return ListTile(
-                    title: Text(name),
-                    subtitle: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SizedBox(
-                          height: 4,
-                          child: LinearProgressIndicator(
-                            value: progress,
-                          ),
-                        ),
-                      ],
-                    ),
-                    trailing: Text('$percent%'),
-                  );
-                },
-              ),
-            ),
-            const SizedBox(height: 16),
-            // 2) Input & Add button at bottom (not too low)
-            Row(
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 600),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  child: TextField(
-                    controller: _controller,
-                    decoration: const InputDecoration(
-                      labelText: 'New category',
-                    ),
-                    onSubmitted: _addCategory,
-                  ),
+                  child: _categories.isEmpty
+                      ? const Center(child: Text('No categories yet.'))
+                      : ListView.builder(
+                          itemCount: _categories.length,
+                          itemBuilder: (context, index) {
+                            final name = _categories[index];
+                            final progress = _progress[name] ?? 0.0;
+                            final percent = (progress * 100).toStringAsFixed(0);
+                            return ListTile(
+                              title: Text(name),
+                              subtitle: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  SizedBox(
+                                    height: 4,
+                                    child: LinearProgressIndicator(
+                                      value: progress,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              trailing: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text('$percent%'),
+                                  IconButton(
+                                    icon: const Icon(Icons.edit),
+                                    onPressed: () => _editCategory(index),
+                                  ),
+                                  IconButton(
+                                    icon: const Icon(Icons.delete),
+                                    onPressed: () => _deleteCategory(index),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
                 ),
-                const SizedBox(width: 8),
-                ElevatedButton(
-                  onPressed: () => _addCategory(_controller.text),
-                  child: const Text('Add'),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _controller,
+                        decoration: const InputDecoration(
+                          labelText: 'New category',
+                        ),
+                        onSubmitted: _addCategory,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    ElevatedButton(
+                      onPressed: () => _addCategory(_controller.text),
+                      child: const Text('Add'),
+                    ),
+                  ],
                 ),
               ],
             ),
-          ],
+          ),
         ),
       ),
     );
+  }
+
+  void _editCategory(int index) {
+    final oldName = _categories[index];
+    final controller = TextEditingController(text: oldName);
+
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('Edit Category'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: const InputDecoration(labelText: 'New name'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () async {
+              final newName = controller.text.trim();
+              if (newName.isEmpty) {
+                _showError("Name can't be empty.");
+                return;
+              }
+              if (_categories.contains(newName)) {
+                _showError('“$newName” already exists.');
+                return;
+              }
+
+              setState(() {
+                _categories[index] = newName;
+                _progress[newName] = _progress.remove(oldName) ?? 0.0;
+              });
+
+              final prefs = await SharedPreferences.getInstance();
+              await prefs.setStringList(_prefsKeyList, _categories);
+
+              Navigator.pop(context);
+            },
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _deleteCategory(int index) async {
+    final name = _categories[index];
+    setState(() {
+      _categories.removeAt(index);
+      _progress.remove(name);
+    });
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(_prefsKeyList, _categories);
   }
 }
