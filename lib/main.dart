@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
-import 'homepagelayout.dart';
+import 'homepagelayout.dart'; // Make sure this points to your HomePage widget
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  print("✅ Flutter initialized");
+
   runApp(const MyApp());
 }
 
@@ -17,7 +20,8 @@ class _MyAppState extends State<MyApp> {
 
   void toggleTheme() {
     setState(() {
-      _themeMode = _themeMode == ThemeMode.light ? ThemeMode.dark : ThemeMode.light;
+      _themeMode =
+      _themeMode == ThemeMode.light ? ThemeMode.dark : ThemeMode.light;
     });
   }
 

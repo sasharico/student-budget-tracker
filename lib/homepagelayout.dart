@@ -6,6 +6,7 @@ import 'addcategory.dart';
 import 'dining/diningbalance.dart';
 import 'dining/diningbalancepage.dart';
 import 'studentdiscountpage.dart';
+import 'tuitionreminderpage.dart';
 
 // Colors
 const Color primaryColor = Color(0xFF2D2F41);
@@ -419,7 +420,6 @@ class _CategoryDropdownState extends State<CategoryDropdown> {
   }
 }
 
-// AppNavigationDrawer
 class AppNavigationDrawer extends StatelessWidget {
   const AppNavigationDrawer({super.key});
 
@@ -439,49 +439,62 @@ class AppNavigationDrawer extends StatelessWidget {
           ListTile(
             leading: Icon(Icons.home),
             title: Text('Home'),
-            onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                    builder: (context) => HomePage(onToggleTheme: () {}))),
+            onTap: () => Navigator.pop(context), // ✅ closes drawer only
           ),
           ListTile(
             leading: Icon(Icons.category),
             title: Text('Category View'),
-            onTap: () => Navigator.push(context,
-                MaterialPageRoute(builder: (context) => CategoryView())),
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => CategoryView()),
+            ),
           ),
           ListTile(
             leading: Icon(Icons.add),
             title: Text('Add Category'),
             onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                    builder: (context) =>
-                        AddCategoryPage(onCategoryAdded: () {}))),
+              context,
+              MaterialPageRoute(
+                builder: (context) => AddCategoryPage(onCategoryAdded: () {}),
+              ),
+            ),
           ),
           ListTile(
             leading: Icon(Icons.restaurant_menu),
             title: Text('Dining Balances'),
-            onTap: () => Navigator.push(context,
-                MaterialPageRoute(builder: (context) => DiningBalancePage())),
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => DiningBalancePage()),
+            ),
           ),
           ListTile(
             leading: Icon(Icons.settings),
             title: Text('Settings'),
             onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                    builder: (context) => SettingsPage(
-                        onToggleCoopMode: (value) {},
-                        coopModeStatus: false))),
+              context,
+              MaterialPageRoute(
+                builder: (context) => SettingsPage(
+                  onToggleCoopMode: (value) {},
+                  coopModeStatus: false,
+                ),
+              ),
+            ),
           ),
           ListTile(
             leading: Icon(Icons.local_offer),
             title: Text('Student Discounts'),
             onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                    builder: (context) => StudentDiscountPage())),
+              context,
+              MaterialPageRoute(builder: (context) => StudentDiscountPage()),
+            ),
+          ),
+          ListTile(
+            leading: Icon(Icons.school),
+            title: Text('Tuition Reminders'),
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => TuitionReminderPage()),
+            ),
           ),
         ],
       ),
