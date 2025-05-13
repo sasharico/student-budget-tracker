@@ -3,7 +3,6 @@ import 'package:fl_chart/fl_chart.dart';
 import 'settingspage.dart';
 import 'categoryview.dart';
 import 'addcategory.dart';
-import 'dining/diningbalance.dart';
 import 'dining/diningbalancepage.dart';
 import 'studentdiscountpage.dart';
 import 'tuitionreminderpage.dart';
@@ -21,6 +20,13 @@ TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: secondaryColor);
 TextStyle buttonTextStyle =
 TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white);
 
+// Model for a paycheck
+class Paycheck {
+  final DateTime date;
+  final double amount;
+  Paycheck(this.date, this.amount);
+}
+
 class HomePage extends StatefulWidget {
   final VoidCallback onToggleTheme;
 
@@ -33,6 +39,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   List<String> categories = ['Food', 'Transport', 'Entertainment', 'Bills'];
   bool isCoopModeEnabled = false;
+  List<Paycheck> paychecks = [];
 
   void addCustomCategory(String category) {
     setState(() {
@@ -48,6 +55,16 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    final now = DateTime.now();
+    // Filter paychecks for current month
+    final monthlyPaychecks = paychecks
+        .where((p) => p.date.year == now.year && p.date.month == now.month)
+        .toList();
+    // Create spots for line chart (x: day, y: amount)
+    final spots = monthlyPaychecks
+        .map((p) => FlSpot(p.date.day.toDouble(), p.amount))
+        .toList();
+
     return Scaffold(
       appBar: AppBar(
         title: Text('Home', style: header),
@@ -65,9 +82,11 @@ class _HomePageState extends State<HomePage> {
         width: double.infinity,
         padding: const EdgeInsets.all(16.0),
         child: SingleChildScrollView(
+          physics: AlwaysScrollableScrollPhysics(),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
+              // Welcome / Co-op toggle card
               Card(
                 elevation: 4,
                 shape: RoundedRectangleBorder(
@@ -102,6 +121,8 @@ class _HomePageState extends State<HomePage> {
                 ),
               ),
               SizedBox(height: 20),
+
+              // —— EXPENSES SECTION (always shown) ——
               Text('Select Expense Category', style: subheadingStyle),
               SizedBox(height: 10),
               CategoryDropdown(
@@ -121,6 +142,8 @@ class _HomePageState extends State<HomePage> {
                     height: 220,
                     child: BarChart(
                       BarChartData(
+                        // disable touch so parent scroll works
+                        barTouchData: BarTouchData(enabled: false),
                         gridData: FlGridData(show: false),
                         borderData: FlBorderData(show: false),
                         titlesData: FlTitlesData(
@@ -196,18 +219,64 @@ class _HomePageState extends State<HomePage> {
                 child: Text('Add New Expense', style: buttonTextStyle),
               ),
               SizedBox(height: 10),
-              ElevatedButton(
-                onPressed: () => _showAddIncomeDialog(context),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: accentColor,
-                  padding:
-                  EdgeInsets.symmetric(vertical: 14.0, horizontal: 30.0),
+
+              // —— INCOME SECTION (only when coop mode is on) ——
+              if (isCoopModeEnabled) ...[
+                SizedBox(height: 20),
+                Text('Income Overview (This Month)', style: subheadingStyle),
+                SizedBox(height: 10),
+                Card(
+                  elevation: 4,
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(30.0)),
-                  elevation: 6,
+                      borderRadius: BorderRadius.circular(15)),
+                  child: Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: SizedBox(
+                      height: 220,
+                      child: LineChart(
+                        LineChartData(
+                          // disable touch so parent scroll works
+                          lineTouchData: LineTouchData(enabled: false),
+                          gridData: FlGridData(show: true),
+                          borderData: FlBorderData(show: false),
+                          titlesData: FlTitlesData(
+                            bottomTitles: AxisTitles(
+                              sideTitles: SideTitles(
+                                showTitles: true,
+                                getTitlesWidget: (value, meta) =>
+                                    Text(value.toInt().toString()),
+                              ),
+                            ),
+                            leftTitles: AxisTitles(
+                              sideTitles: SideTitles(showTitles: true),
+                            ),
+                          ),
+                          lineBarsData: [
+                            LineChartBarData(
+                              spots: spots,
+                              isCurved: true,
+                              dotData: FlDotData(show: true),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
-                child: Text('Add Income', style: buttonTextStyle),
-              ),
+                SizedBox(height: 30),
+                ElevatedButton(
+                  onPressed: () => _showAddIncomeDialog(context),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: accentColor,
+                    padding:
+                    EdgeInsets.symmetric(vertical: 14.0, horizontal: 30.0),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(30.0)),
+                    elevation: 6,
+                  ),
+                  child: Text('Add Income', style: buttonTextStyle),
+                ),
+              ],
             ],
           ),
         ),
@@ -231,8 +300,8 @@ class _HomePageState extends State<HomePage> {
                 decoration: InputDecoration(labelText: 'Category'),
                 value: selectedCategory,
                 items: categories
-                    .map((category) => DropdownMenuItem(
-                    value: category, child: Text(category)))
+                    .map((category) =>
+                    DropdownMenuItem(value: category, child: Text(category)))
                     .toList(),
                 onChanged: (value) => selectedCategory = value,
               ),
@@ -245,7 +314,8 @@ class _HomePageState extends State<HomePage> {
           ),
           actions: [
             TextButton(
-                onPressed: () => Navigator.pop(context), child: Text('Cancel')),
+                onPressed: () => Navigator.pop(context),
+                child: Text('Cancel')),
             TextButton(
               onPressed: () {
                 if (selectedCategory == null) {
@@ -253,8 +323,8 @@ class _HomePageState extends State<HomePage> {
                     context: context,
                     builder: (ctx) => AlertDialog(
                       title: Text('Missing Category'),
-                      content: Text(
-                          'Please select a category before saving the expense.'),
+                      content:
+                      Text('Please select a category before saving.'),
                       actions: [
                         TextButton(
                           onPressed: () => Navigator.pop(ctx),
@@ -268,8 +338,7 @@ class _HomePageState extends State<HomePage> {
                     context: context,
                     builder: (ctx) => AlertDialog(
                       title: Text('Missing Amount'),
-                      content: Text(
-                          'Please enter a valid amount before saving the expense.'),
+                      content: Text('Please enter a valid amount.'),
                       actions: [
                         TextButton(
                           onPressed: () => Navigator.pop(ctx),
@@ -318,10 +387,14 @@ class _HomePageState extends State<HomePage> {
           ),
           actions: [
             TextButton(
-                onPressed: () => Navigator.pop(context), child: Text('Cancel')),
+                onPressed: () => Navigator.pop(context),
+                child: Text('Cancel')),
             TextButton(
               onPressed: () {
                 if (incomeAmount != null) {
+                  setState(() {
+                    paychecks.add(Paycheck(DateTime.now(), incomeAmount!));
+                  });
                   print(
                       'Income Added: Amount: $incomeAmount, Source: $incomeSource');
                   Navigator.pop(context);
@@ -369,7 +442,7 @@ class _CategoryDropdownState extends State<CategoryDropdown> {
             builder: (BuildContext context) {
               return AlertDialog(
                 title: Text(newValue!),
-                content: Text('You selected \"$newValue\".'),
+                content: Text('You selected "$newValue".'),
                 actions: [
                   TextButton(
                       onPressed: () => Navigator.of(context).pop(),
@@ -381,9 +454,9 @@ class _CategoryDropdownState extends State<CategoryDropdown> {
         }
       },
       items: [
-        ...widget.categories.map((String value) =>
-            DropdownMenuItem<String>(value: value, child: Text(value))),
-        DropdownMenuItem<String>(
+        ...widget.categories
+            .map((value) => DropdownMenuItem(value: value, child: Text(value))),
+        DropdownMenuItem(
             value: 'Add Custom Category', child: Text('Add Custom Category')),
       ],
     );
@@ -439,7 +512,7 @@ class AppNavigationDrawer extends StatelessWidget {
           ListTile(
             leading: Icon(Icons.home),
             title: Text('Home'),
-            onTap: () => Navigator.pop(context), // ✅ closes drawer only
+            onTap: () => Navigator.pop(context),
           ),
           ListTile(
             leading: Icon(Icons.category),
@@ -455,7 +528,8 @@ class AppNavigationDrawer extends StatelessWidget {
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => AddCategoryPage(onCategoryAdded: () {}),
+                builder: (context) =>
+                    AddCategoryPage(onCategoryAdded: () {}),
               ),
             ),
           ),
