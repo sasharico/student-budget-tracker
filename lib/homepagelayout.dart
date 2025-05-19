@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:intl/intl.dart';
+
 import 'settingspage.dart';
 import 'categoryview.dart';
 import 'addcategory.dart';
@@ -15,10 +17,8 @@ const Color dangerColor = Color(0xFFFF6F61);
 
 TextStyle header = TextStyle(fontSize: 26, color: Colors.white);
 TextStyle heading = TextStyle(fontSize: 22, fontWeight: FontWeight.bold);
-TextStyle subheadingStyle =
-TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: secondaryColor);
-TextStyle buttonTextStyle =
-TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white);
+TextStyle subheadingStyle = TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: secondaryColor);
+TextStyle buttonTextStyle = TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white);
 
 // Model for a paycheck
 class Paycheck {
@@ -56,14 +56,26 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
-    // Filter paychecks for current month
+    final monthName = DateFormat('MMMM').format(now);
+
+    // Filter and SORT paychecks for current month
     final monthlyPaychecks = paychecks
         .where((p) => p.date.year == now.year && p.date.month == now.month)
-        .toList();
-    // Create spots for line chart (x: day, y: amount)
+        .toList()
+    // sort in place by DateTime
+      ..sort((a, b) => a.date.compareTo(b.date));
+
+// Now map to spots in date order
     final spots = monthlyPaychecks
         .map((p) => FlSpot(p.date.day.toDouble(), p.amount))
         .toList();
+
+    // Determine dynamic Y-axis range
+    final maxAmount = monthlyPaychecks.isNotEmpty
+        ? monthlyPaychecks.map((p) => p.amount).reduce((a, b) => a > b ? a : b)
+        : 0.0;
+    final yMax = maxAmount * 1.2 + 10; // add 20% headroom
+    final step = (yMax / 4).ceilToDouble();
 
     return Scaffold(
       appBar: AppBar(
@@ -77,7 +89,10 @@ class _HomePageState extends State<HomePage> {
           ),
         ],
       ),
-      drawer: AppNavigationDrawer(),
+      drawer: AppNavigationDrawer(
+        coopModeStatus: isCoopModeEnabled,
+        onToggleCoopMode: toggleCoopMode,
+      ),
       body: Container(
         width: double.infinity,
         padding: const EdgeInsets.all(16.0),
@@ -142,7 +157,6 @@ class _HomePageState extends State<HomePage> {
                     height: 220,
                     child: BarChart(
                       BarChartData(
-                        // disable touch so parent scroll works
                         barTouchData: BarTouchData(enabled: false),
                         gridData: FlGridData(show: false),
                         borderData: FlBorderData(show: false),
@@ -152,15 +166,20 @@ class _HomePageState extends State<HomePage> {
                               showTitles: true,
                               reservedSize: 32,
                               getTitlesWidget: (value, meta) {
+                                final labelStyle = TextStyle(
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.black,
+                                );
                                 switch (value.toInt()) {
                                   case 0:
-                                    return Text('Food');
+                                    return Text('Food', style: labelStyle);
                                   case 1:
-                                    return Text('Transport');
+                                    return Text('Transport', style: labelStyle);
                                   case 2:
-                                    return Text('Entertainment');
+                                    return Text('Entertainment', style: labelStyle);
                                   case 3:
-                                    return Text('Bills');
+                                    return Text('Bills', style: labelStyle);
                                   default:
                                     return Text('');
                                 }
@@ -223,7 +242,7 @@ class _HomePageState extends State<HomePage> {
               // —— INCOME SECTION (only when coop mode is on) ——
               if (isCoopModeEnabled) ...[
                 SizedBox(height: 20),
-                Text('Income Overview (This Month)', style: subheadingStyle),
+                Text('Income Overview for $monthName', style: subheadingStyle),
                 SizedBox(height: 10),
                 Card(
                   elevation: 4,
@@ -235,26 +254,56 @@ class _HomePageState extends State<HomePage> {
                       height: 220,
                       child: LineChart(
                         LineChartData(
-                          // disable touch so parent scroll works
+                          minY: 0,
+                          maxY: yMax,
                           lineTouchData: LineTouchData(enabled: false),
-                          gridData: FlGridData(show: true),
+                          gridData: FlGridData(
+                            show: true,
+                            drawVerticalLine: false,
+                            getDrawingHorizontalLine: (value) {
+                              if (value == yMax) return FlLine(color: Colors.transparent);
+                              return FlLine(strokeWidth: 1);
+                            },
+                          ),
                           borderData: FlBorderData(show: false),
                           titlesData: FlTitlesData(
+                            topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                            rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
                             bottomTitles: AxisTitles(
+                              axisNameWidget: Text(
+                                'Day of Month',
+                                style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                              ),
+                              axisNameSize: 16,
                               sideTitles: SideTitles(
                                 showTitles: true,
+                                interval: 1,
+                                reservedSize: 32,
                                 getTitlesWidget: (value, meta) =>
                                     Text(value.toInt().toString()),
                               ),
                             ),
                             leftTitles: AxisTitles(
-                              sideTitles: SideTitles(showTitles: true),
+                              axisNameWidget: Text(
+                                'Amount (\$)',
+                                style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                              ),
+                              axisNameSize: 16,
+                              sideTitles: SideTitles(
+                                showTitles: true,
+                                interval: step,
+                                reservedSize: 40,
+                                getTitlesWidget: (value, meta) {
+                                  if (value == yMax) return Container();
+                                  return Text('\$${value.toInt()}');
+                                },
+                              ),
                             ),
                           ),
                           lineBarsData: [
                             LineChartBarData(
                               spots: spots,
-                              isCurved: true,
+                              isCurved: false,
                               dotData: FlDotData(show: true),
                             ),
                           ],
@@ -323,8 +372,7 @@ class _HomePageState extends State<HomePage> {
                     context: context,
                     builder: (ctx) => AlertDialog(
                       title: Text('Missing Category'),
-                      content:
-                      Text('Please select a category before saving.'),
+                      content: Text('Please select a category before saving.'),
                       actions: [
                         TextButton(
                           onPressed: () => Navigator.pop(ctx),
@@ -364,52 +412,75 @@ class _HomePageState extends State<HomePage> {
   void _showAddIncomeDialog(BuildContext context) {
     double? incomeAmount;
     String? incomeSource;
+    DateTime selectedDate = DateTime.now();
 
     showDialog(
       context: context,
       builder: (ctx) {
-        return AlertDialog(
-          title: Text('Add Income'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                decoration: InputDecoration(labelText: 'Income Amount'),
-                keyboardType: TextInputType.number,
-                onChanged: (value) => incomeAmount = double.tryParse(value),
-              ),
-              TextField(
-                decoration:
-                InputDecoration(labelText: 'Income Source (optional)'),
-                onChanged: (value) => incomeSource = value,
+        // Use StatefulBuilder so we can update the picked date label
+        return StatefulBuilder(builder: (ctx, setDialogState) {
+          return AlertDialog(
+            title: Text('Add Income'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  decoration: InputDecoration(labelText: 'Income Amount'),
+                  keyboardType: TextInputType.number,
+                  onChanged: (value) => incomeAmount = double.tryParse(value),
+                ),
+                SizedBox(height: 10),
+                TextButton(
+                  onPressed: () async {
+                    final picked = await showDatePicker(
+                      context: ctx,
+                      initialDate: selectedDate,
+                      firstDate: DateTime.now().subtract(Duration(days: 365 * 5)),
+                      lastDate:  DateTime.now().add(Duration(days: 365 * 5)),
+                    );
+                    if (picked != null) {
+                      setDialogState(() {
+                        selectedDate = picked;
+                      });
+                    }
+                  },
+                  child: Text(
+                      'Select Date: ${DateFormat.yMMMd().format(selectedDate)}'),
+                ),
+                TextField(
+                  decoration:
+                  InputDecoration(labelText: 'Income Source (optional)'),
+                  onChanged: (value) => incomeSource = value,
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: Text('Cancel')),
+              TextButton(
+                onPressed: () {
+                  if (incomeAmount != null) {
+                    // Use outer setState to update the chart
+                    this.setState(() {
+                      paychecks.add(Paycheck(selectedDate, incomeAmount!));
+                    });
+                    print(
+                        'Income Added: Amount: $incomeAmount, Source: $incomeSource, Date: $selectedDate');
+                    Navigator.pop(ctx);
+                  }
+                },
+                child: Text('Save'),
               ),
             ],
-          ),
-          actions: [
-            TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: Text('Cancel')),
-            TextButton(
-              onPressed: () {
-                if (incomeAmount != null) {
-                  setState(() {
-                    paychecks.add(Paycheck(DateTime.now(), incomeAmount!));
-                  });
-                  print(
-                      'Income Added: Amount: $incomeAmount, Source: $incomeSource');
-                  Navigator.pop(context);
-                }
-              },
-              child: Text('Save'),
-            ),
-          ],
-        );
+          );
+        });
       },
     );
   }
 }
 
-// CategoryDropdown
+// CategoryDropdown and AppNavigationDrawer remain unchanged…
 class CategoryDropdown extends StatefulWidget {
   final List<String> categories;
   final Function(String) onCategoryAdded;
@@ -455,9 +526,12 @@ class _CategoryDropdownState extends State<CategoryDropdown> {
       },
       items: [
         ...widget.categories
-            .map((value) => DropdownMenuItem(value: value, child: Text(value))),
+            .map((value) =>
+            DropdownMenuItem(value: value, child: Text(value)))
+            .toList(),
         DropdownMenuItem(
-            value: 'Add Custom Category', child: Text('Add Custom Category')),
+            value: 'Add Custom Category',
+            child: Text('Add Custom Category')),
       ],
     );
   }
@@ -494,7 +568,14 @@ class _CategoryDropdownState extends State<CategoryDropdown> {
 }
 
 class AppNavigationDrawer extends StatelessWidget {
-  const AppNavigationDrawer({super.key});
+  final bool coopModeStatus;
+  final ValueChanged<bool> onToggleCoopMode;
+
+  const AppNavigationDrawer({
+    Key? key,
+    required this.coopModeStatus,
+    required this.onToggleCoopMode,
+  }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -548,8 +629,8 @@ class AppNavigationDrawer extends StatelessWidget {
               context,
               MaterialPageRoute(
                 builder: (context) => SettingsPage(
-                  onToggleCoopMode: (value) {},
-                  coopModeStatus: false,
+                  onToggleCoopMode: onToggleCoopMode,
+                  coopModeStatus: coopModeStatus,
                 ),
               ),
             ),
