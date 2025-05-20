@@ -8,6 +8,8 @@ import 'addcategory.dart';
 import 'dining/diningbalancepage.dart';
 import 'studentdiscountpage.dart';
 import 'tuitionreminderpage.dart';
+import 'scholarshipaidpage.dart';
+
 
 // Colors
 const Color primaryColor = Color(0xFF2D2F41);
@@ -587,8 +589,10 @@ class AppNavigationDrawer extends StatelessWidget {
             decoration: BoxDecoration(
               gradient: LinearGradient(colors: [primaryColor, secondaryColor]),
             ),
-            child: Text('Menu',
-                style: TextStyle(color: Colors.white, fontSize: 24)),
+            child: Text(
+              'Menu',
+              style: TextStyle(color: Colors.white, fontSize: 24),
+            ),
           ),
           ListTile(
             leading: Icon(Icons.home),
@@ -649,6 +653,14 @@ class AppNavigationDrawer extends StatelessWidget {
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (context) => TuitionReminderPage()),
+            ),
+          ),
+          ListTile(
+            leading: Icon(Icons.monetization_on),
+            title: Text('Scholarship & Aid Tracker'),
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => ScholarshipAidPage()),
             ),
           ),
         ],
