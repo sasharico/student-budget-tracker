@@ -168,6 +168,15 @@ class _HomePageState extends State<HomePage> {
                               (categoryTotals[expense.category] ?? 0) + expense.amount;
                         }
 
+                        if (categoryTotals.isEmpty) {
+                          return Center(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 32.0),
+                            ),
+                          );
+                        }
+
                         // Build dynamic bar groups
                         final List<BarChartGroupData> dynamicBarGroups = [];
                         int x = 0;
