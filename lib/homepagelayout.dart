@@ -29,6 +29,14 @@ class Paycheck {
   Paycheck(this.date, this.amount);
 }
 
+// Model for expenses
+class Expense {
+  final String category;
+  final double amount;
+
+  Expense(this.category, this.amount);
+}
+
 class HomePage extends StatefulWidget {
   final VoidCallback onToggleTheme;
 
@@ -42,6 +50,7 @@ class _HomePageState extends State<HomePage> {
   List<String> categories = ['Food', 'Transport', 'Entertainment', 'Bills'];
   bool isCoopModeEnabled = false;
   List<Paycheck> paychecks = [];
+  List<Expense> expenses = [];
 
   void addCustomCategory(String category) {
     setState(() {
@@ -140,88 +149,106 @@ class _HomePageState extends State<HomePage> {
               SizedBox(height: 20),
 
               // —— EXPENSES SECTION (always shown) ——
-              Text('Select Expense Category', style: subheadingStyle),
-              SizedBox(height: 10),
-              CategoryDropdown(
-                categories: categories,
-                onCategoryAdded: addCustomCategory,
-              ),
-              SizedBox(height: 20),
               Text('Expenses Overview', style: subheadingStyle),
               SizedBox(height: 10),
+
               Card(
                 elevation: 4,
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(15)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
                 child: Padding(
                   padding: const EdgeInsets.all(8.0),
                   child: SizedBox(
                     height: 220,
-                    child: BarChart(
-                      BarChartData(
-                        barTouchData: BarTouchData(enabled: false),
-                        gridData: FlGridData(show: false),
-                        borderData: FlBorderData(show: false),
-                        titlesData: FlTitlesData(
-                          bottomTitles: AxisTitles(
-                            sideTitles: SideTitles(
-                              showTitles: true,
-                              reservedSize: 32,
-                              getTitlesWidget: (value, meta) {
-                                final labelStyle = TextStyle(
-                                  fontSize: 10.5,
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.black,
-                                );
-                                switch (value.toInt()) {
-                                  case 0:
-                                    return Text('Food', style: labelStyle);
-                                  case 1:
-                                    return Text('Transport', style: labelStyle);
-                                  case 2:
-                                    return Text('Entertainment', style: labelStyle);
-                                  case 3:
-                                    return Text('Bills', style: labelStyle);
-                                  default:
-                                    return Text('');
-                                }
-                              },
-                            ),
-                          ),
-                          leftTitles: AxisTitles(
-                              sideTitles: SideTitles(showTitles: false)),
-                          topTitles: AxisTitles(
-                              sideTitles: SideTitles(showTitles: false)),
-                          rightTitles: AxisTitles(
-                              sideTitles: SideTitles(showTitles: false)),
-                        ),
-                        barGroups: [
-                          BarChartGroupData(x: 0, barRods: [
-                            BarChartRodData(
-                                toY: 400,
+                    child: Builder(
+                      builder: (context) {
+                        // Group expenses by category and sum
+                        Map<String, double> categoryTotals = {};
+                        for (var expense in expenses) {
+                          categoryTotals[expense.category] =
+                              (categoryTotals[expense.category] ?? 0) + expense.amount;
+                        }
+
+                        // Build dynamic bar groups
+                        final List<BarChartGroupData> dynamicBarGroups = [];
+                        int x = 0;
+                        categoryTotals.forEach((category, total) {
+                          dynamicBarGroups.add(
+                            BarChartGroupData(x: x, barRods: [
+                              BarChartRodData(
+                                toY: total,
                                 color: secondaryColor,
-                                borderRadius: BorderRadius.circular(6))
-                          ]),
-                          BarChartGroupData(x: 1, barRods: [
-                            BarChartRodData(
-                                toY: 320,
-                                color: primaryColor,
-                                borderRadius: BorderRadius.circular(6))
-                          ]),
-                          BarChartGroupData(x: 2, barRods: [
-                            BarChartRodData(
-                                toY: 420,
-                                color: accentColor,
-                                borderRadius: BorderRadius.circular(6))
-                          ]),
-                          BarChartGroupData(x: 3, barRods: [
-                            BarChartRodData(
-                                toY: 220,
-                                color: dangerColor,
-                                borderRadius: BorderRadius.circular(6))
-                          ]),
-                        ],
-                      ),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                            ]),
+                          );
+                          x++;
+                        });
+
+                        // Determine max Y dynamically
+                        double maxY = 0;
+                        if (categoryTotals.isNotEmpty) {
+                          maxY = categoryTotals.values.reduce((a, b) => a > b ? a : b);
+                          maxY = (maxY * 1.2).ceilToDouble(); // Add 20% headroom
+                        }
+
+                        // Calculate step for Y labels
+                        double step = (maxY / 4).ceilToDouble().clamp(1.0, double.infinity);
+
+                        return BarChart(
+                          BarChartData(
+                            maxY: maxY == 0 ? 100 : maxY,
+                            barTouchData: BarTouchData(enabled: false),
+                            gridData: FlGridData(
+                              show: true,
+                              drawVerticalLine: false,
+                            ),
+                            borderData: FlBorderData(show: false),
+                            titlesData: FlTitlesData(
+                              leftTitles: AxisTitles(
+                                axisNameWidget: Text(
+                                  'Amount (\$)',
+                                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                                ),
+                                axisNameSize: 28,
+                                sideTitles: SideTitles(
+                                  showTitles: true,
+                                  interval: step,
+                                  reservedSize: 40,
+                                  getTitlesWidget: (value, meta) {
+                                    if (value == maxY) return Container();
+                                    return Text('\$${value.toInt()}');
+                                  },
+                                ),
+                              ),
+                              bottomTitles: AxisTitles(
+                                sideTitles: SideTitles(
+                                  showTitles: true,
+                                  reservedSize: 32,
+                                  getTitlesWidget: (value, meta) {
+                                    final index = value.toInt();
+                                    if (index < categoryTotals.length) {
+                                      return Text(
+                                        categoryTotals.keys.elementAt(index),
+                                        style: TextStyle(
+                                          fontSize: 10.5,
+                                          fontWeight: FontWeight.w600,
+                                          color: Colors.black,
+                                        ),
+                                      );
+                                    }
+                                    return Text('');
+                                  },
+                                ),
+                              ),
+                              topTitles:
+                              AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                              rightTitles:
+                              AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                            ),
+                            barGroups: dynamicBarGroups,
+                          ),
+                        );
+                      },
                     ),
                   ),
                 ),
@@ -398,8 +425,9 @@ class _HomePageState extends State<HomePage> {
                     ),
                   );
                 } else {
-                  print(
-                      'Expense Added: Category: $selectedCategory, Amount: $amount');
+                  setState(() {
+                    expenses.add(Expense(selectedCategory!, amount!));
+                  });
                   Navigator.pop(context);
                 }
               },
